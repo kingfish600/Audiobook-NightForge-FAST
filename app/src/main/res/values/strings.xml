@@ -138,4 +138,5 @@
     <string name="settings_crash_subject">Audiobook NightForge crash report</string>
     <string name="settings_share_crash">Share crash report</string>
     <string name="settings_about">Audiobook NightForge %1$s — forges EPUB/TXT/PDF books into .ogg/.m4a/.wav chapters fully offline using Paradee-8M-v1.3 (eight voices in English, Hindi, French and Spanish, 24 kHz). Forging runs as background work and can be restricted to charging state so it never touches your battery.</string>
+    <string name="book_voice_locked">Voice and speed are locked while this book is being forged.</string>
 </resources>

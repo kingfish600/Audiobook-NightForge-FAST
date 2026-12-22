@@ -134,4 +134,5 @@
     <string name="voice_label_hm_omega">Hombre hindi</string>
     <string name="voice_label_ff_siwis">Mujer francesa</string>
     <string name="voice_label_em_alex">Hombre español</string>
+    <string name="book_voice_locked">La voz y la velocidad están bloqueadas mientras se genera este libro.</string>
 </resources>

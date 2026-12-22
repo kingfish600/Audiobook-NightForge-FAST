@@ -135,4 +135,5 @@
     <string name="voice_label_hm_omega">हिन्दी पुरुष</string>
     <string name="voice_label_ff_siwis">फ़्रेंच महिला</string>
     <string name="voice_label_em_alex">स्पेनिश पुरुष</string>
+    <string name="book_voice_locked">इस पुस्तक के निर्माण के दौरान आवाज़ और गति लॉक रहती हैं।</string>
 </resources>

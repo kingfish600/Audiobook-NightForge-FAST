@@ -123,6 +123,9 @@ fun BookDetailScreen(bookId: String?) {
                     // so the chips must drive their own state like the speed slider.
                     var voice by remember(book.id) { mutableStateOf(book.voice) }
                     val selectedVoice = com.forge.nightforgefast.tts.ParadeeVoices.byName(voice)
+                    // A run snapshots voice and speed when it starts, so letting
+                    // them change mid-render would only mislead.
+                    val voiceLocked = running != null
                     Text(stringResource(R.string.book_language_label), style = MaterialTheme.typography.bodyMedium)
                     Row(
                         modifier = Modifier
@@ -133,6 +136,7 @@ fun BookDetailScreen(bookId: String?) {
                         com.forge.nightforgefast.g2p.SpeechLanguage.entries.forEach { lang ->
                             ForgeChip(
                                 selected = selectedVoice.language == lang,
+                                enabled = !voiceLocked,
                                 onClick = {
                                     voice = com.forge.nightforgefast.tts.ParadeeVoices
                                         .defaultFor(lang).name
@@ -156,6 +160,7 @@ fun BookDetailScreen(bookId: String?) {
                             .forEach { v ->
                                 ForgeChip(
                                     selected = voice == v.name,
+                                    enabled = !voiceLocked,
                                     onClick = {
                                         voice = v.name
                                         book.voice = voice
@@ -164,6 +169,13 @@ fun BookDetailScreen(bookId: String?) {
                                     label = v.name,
                                 )
                             }
+                    }
+                    if (voiceLocked) {
+                        Text(
+                            stringResource(R.string.book_voice_locked),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                     Text(
                         stringResource(
@@ -200,6 +212,7 @@ fun BookDetailScreen(bookId: String?) {
                     var speed by remember(book.id) { mutableFloatStateOf(book.speed) }
                     Text(stringResource(R.string.book_speed_label, speed), style = MaterialTheme.typography.bodySmall)
                     Slider(
+                        enabled = !voiceLocked,
                         value = speed,
                         onValueChange = {
                             speed = it

@@ -114,6 +114,11 @@ class ConversionWorker(
         try {
             val codec = settings.codec.value
             val useOpus = codec == "opus"
+            // Snapshot once per run: the book is a shared mutable object, so
+            // reading it per chunk would let a mid-render voice/language change
+            // mix two voices inside one chapter.
+            val renderSpeed = book.speed
+            val renderVoice = com.forge.nightforgefast.tts.ParadeeVoices.index(book.voice)
             val engineRate = engine.sampleRate
             val sampleRate = if (useOpus) com.forge.nightforgefast.audio.AudioOps.opusSafeRate(engineRate) else engineRate
             val outExt = when (codec) {
@@ -127,7 +132,10 @@ class ConversionWorker(
                 val existing = ch.audioFile?.let { File(repo.audioDir(bookId), it) }
                 if (ch.status == ChapterStatus.DONE && existing != null && existing.isFile) continue
 
-                renderChapter(engine, repo, controller, book, ch, sampleRate, settings.segmentChars.value, useOpus, outExt)
+                renderChapter(
+                    engine, repo, controller, book, ch, sampleRate,
+                    settings.segmentChars.value, useOpus, outExt, renderSpeed, renderVoice,
+                )
                 ch.status = ChapterStatus.DONE
                 repo.save(book)
                 val doneFile = File(repo.audioDir(bookId), "%03d.$outExt".format(ch.index))
@@ -171,6 +179,8 @@ class ConversionWorker(
         segmentLen: Int,
         useOpus: Boolean = false,
         outExt: String = "m4a",
+        speed: Float = book.speed,
+        voiceIndex: Int = com.forge.nightforgefast.tts.ParadeeVoices.index(book.voice),
     ) {
         val audioDir = repo.audioDir(book.id).apply { mkdirs() }
         val outFile = File(audioDir, "%03d.$outExt".format(ch.index))
@@ -204,9 +214,7 @@ class ConversionWorker(
             for ((n, chunk) in chunks.withIndex()) {
                 if (controller.cancelRequested) throw kotlinx.coroutines.CancellationException("stopped")
                 val t0 = System.nanoTime()
-                val audio = checkNotNull(
-                    engine.synthesize(chunk, book.speed, com.forge.nightforgefast.tts.ParadeeVoices.index(book.voice))
-                ) { "Engine not loaded" }
+                val audio = checkNotNull(engine.synthesize(chunk, speed, voiceIndex)) { "Engine not loaded" }
                 val engineRate = engine.sampleRate
                 val pcm = if (engineRate != sampleRate) {
                     com.forge.nightforgefast.audio.AudioOps.resampleLinear(audio, engineRate, sampleRate)
