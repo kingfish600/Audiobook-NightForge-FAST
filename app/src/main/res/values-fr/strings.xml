@@ -126,7 +126,6 @@
     <string name="settings_crash_subject">Rapport de plantage Audiobook NightForge</string>
     <string name="settings_share_crash">Partager le rapport de plantage</string>
     <string name="settings_about">Audiobook NightForge %1$s — transforme des livres EPUB/TXT/PDF en chapitres .ogg/.m4a/.wav entièrement hors ligne grâce à Paradee-8M-v1.3 (huit voix en anglais, hindi, français et espagnol, 24 kHz). La génération s\'exécute en arrière-plan et peut être limitée à l\'état de charge pour ne jamais solliciter votre batterie.</string>
-    <string name="settings_language_system">Langue du système</string>
     <string name="voice_label_af_heart">Femme américaine · voix phare</string>
     <string name="voice_label_bf_isabella">Femme britannique</string>
     <string name="voice_label_am_puck">Homme américain · enjoué</string>

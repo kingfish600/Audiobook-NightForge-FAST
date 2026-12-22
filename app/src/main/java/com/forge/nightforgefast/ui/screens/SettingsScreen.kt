@@ -61,7 +61,7 @@ fun SettingsScreen() {
                                 container.settings.setUiLanguage(entry)
                                 (context as? android.app.Activity)?.recreate()
                             },
-                            label = if (entry == UiLanguage.SYSTEM) stringResource(R.string.settings_language_system) else entry.nativeName,
+                            label = entry.nativeName,
                         )
                     }
                 }

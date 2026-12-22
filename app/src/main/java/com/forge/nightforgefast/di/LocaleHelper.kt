@@ -18,10 +18,11 @@ object LocaleHelper {
     const val PREFS = "forge_settings"
     const val KEY_UI_LANGUAGE = "ui_language"
 
-    /** The saved tag ("" = follow system), read without building AppSettings. */
+    /** The saved tag (English when unset), read without building AppSettings. */
     fun savedTag(context: Context): String =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_UI_LANGUAGE, "") ?: ""
+            .getString(KEY_UI_LANGUAGE, UiLanguage.ENGLISH.tag)
+            ?.takeIf { it.isNotEmpty() } ?: UiLanguage.ENGLISH.tag
 
     /**
      * Returns [base] configured for the saved language, or [base] unchanged

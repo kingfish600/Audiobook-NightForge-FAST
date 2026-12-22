@@ -105,7 +105,6 @@
 
     <!-- Settings screen -->
     <string name="settings_language_title">App language</string>
-    <string name="settings_language_system">System default</string>
     <string name="settings_language_caption">Changes the menus and labels. The audiobook language is picked per book.</string>
     <string name="settings_engine_title">Engine</string>
     <string name="settings_engine_description">Paradee-8M-v1.3 - 8 voices in English, Hindi, French and Spanish, 24 kHz, bundled with the app (no download)</string>

@@ -13,7 +13,7 @@ class AppSettings(context: Context) {
         context.getSharedPreferences("forge_settings", Context.MODE_PRIVATE)
 
     private val _uiLanguage = MutableStateFlow(
-        UiLanguage.fromTag(prefs.getString(LocaleHelper.KEY_UI_LANGUAGE, "")),
+        UiLanguage.fromTag(prefs.getString(LocaleHelper.KEY_UI_LANGUAGE, UiLanguage.ENGLISH.tag)),
     )
     val uiLanguage: StateFlow<UiLanguage> = _uiLanguage.asStateFlow()
 
