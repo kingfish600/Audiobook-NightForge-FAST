@@ -1,6 +1,6 @@
 # G2P for Paradee
 
-Kotlin grapheme-to-phoneme for English, producing the phoneme alphabet misaki
+Kotlin grapheme-to-phoneme for English, Hindi, French and Spanish, producing the phoneme alphabet misaki
 (Kokoro's G2P) produces, because Paradee was distilled from Kokoro and
 only understands that alphabet. No eSpeak, no sherpa.
 

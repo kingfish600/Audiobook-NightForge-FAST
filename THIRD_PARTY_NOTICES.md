@@ -1,6 +1,6 @@
 # Third-party notices
 
-NightForge FAST Alpha's own code is MIT-licensed (see `LICENSE`), derived from
+NightForge FAST's own code is MIT-licensed (see `LICENSE`), derived from
 Audiobook NightForge. It builds on these open-source projects:
 
 | Component | License | Use |

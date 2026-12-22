@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Audiobook NightForge FAST Alpha"
+rootProject.name = "Audiobook NightForge FAST"
 include(":app")

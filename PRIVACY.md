@@ -1,4 +1,4 @@
-# Privacy Policy — Audiobook NightForge FAST Alpha
+# Privacy Policy — Audiobook NightForge FAST
 
 NightForge FAST is fully offline.
 

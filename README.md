@@ -1,7 +1,7 @@
-# Audiobook NightForge FAST Alpha
+# Audiobook NightForge FAST
 
 Convert EPUB/TXT/PDF ebooks into audiobooks **fully offline, on your Android device** —
-no server, no cloud, no account. FAST Alpha is a spin-off of
+no server, no cloud, no account. FAST is a spin-off of
 [Audiobook NightForge](https://github.com/kingfish600/Audiobook-NightForge) that swaps
 sherpa-onnx for a single tiny model: **Paradee-8M-v1.3**, an 8M-parameter TTS distilled
 from Kokoro-82M.
@@ -26,7 +26,7 @@ from Kokoro-82M.
 
 ## What replaced sherpa
 
-| NightForge | FAST Alpha |
+| NightForge | FAST |
 |---|---|
 | sherpa-onnx JNI (vendored `.so`) | ONNX Runtime Android + Kotlin engine (`tts/`) |
 | Kokoro-82M multi-lang bundle, downloadable catalog | Paradee-8M-v1.3 int8, bundled in the APK |
@@ -58,7 +58,7 @@ RTF of ≈0.05 (~20× realtime) including G2P, AAC encoding and file I/O; the
 exported 12-chapter `.m4b` was verified on device. Two threads is the sweet
 spot on both devices; more threads only add contention.
 
-## Limitations of the alpha
+## Limitations
 
 - Four languages: English (default), Hindi, French and Spanish. The G2P matches the
   reference Paradee G2P exactly on the validation corpora for hi/fr/es, and misaki for

@@ -1,4 +1,4 @@
-# Architecture — NightForge FAST Alpha
+# Architecture — NightForge FAST
 
 A map for maintainers (human or machine). Read top to bottom; each layer only
 talks to the ones above it.
