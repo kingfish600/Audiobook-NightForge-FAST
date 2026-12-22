@@ -13,10 +13,75 @@ object TextOps {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-    /** Split into sentences, keeping terminal punctuation attached. */
+    // Terminal punctuation, optionally followed by closing quotes/brackets, then
+    // whitespace. Without the closers, `." She said` / `.) Next` never split, so
+    // quoted dialogue swallowed the following sentence into one breathless chunk.
+    // (Java lookbehind needs bounded repetition: {0,3} closers covers `."`, `.)"`, `!"`.)
+    private val SENTENCE_BOUNDARY = Regex("(?<=[.!?…。！？][\"”'’)\\]]{0,3})\\s+")
+
+    /** A string ending in a dotted run of single letters: "U.S.", "e.g.", "Ph.D.", "a.m.". */
+    private val DOTTED_INITIALS = Regex("(?:[A-Za-z]\\.){2,}$")
+
+    /** A lone capital initial, as in "J. R. R. Tolkien". */
+    private val SINGLE_INITIAL = Regex("(?:^|\\s)[A-Z]\\.$")
+
+    private val LAST_WORD = Regex("[\\s(\\[\"']")
+
+    /**
+     * Words that end in a full stop without ending a sentence. Splitting after one of these puts
+     * a chunk boundary inside a name or a title, which the ear hears as a pause in the wrong
+     * place: "Mr. | Smith went to Washington" instead of "Mr. Smith went to Washington".
+     */
+    private val ABBREVIATIONS = setOf(
+        "mr", "mrs", "ms", "dr", "prof", "rev", "hon", "st", "jr", "sr", "no", "vs",
+        "etc", "fig", "figs", "ch", "vol", "pp", "ed", "eds", "al", "inc", "ltd", "co",
+        "gen", "col", "sgt", "capt", "lt", "cmdr", "adm", "gov", "sen", "rep", "pres",
+        "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+        "mon", "tue", "wed", "thu", "fri", "sat", "sun",
+    )
+
+    /** True when [s] ends somewhere that should NOT be treated as a sentence end. */
+    internal fun endsWithAbbreviation(s: String): Boolean {
+        val t = s.trimEnd()
+        if (!t.endsWith(".")) return false
+        if (DOTTED_INITIALS.containsMatchIn(t)) return true
+        if (SINGLE_INITIAL.containsMatchIn(t)) return true
+        val word = t.dropLast(1).split(LAST_WORD).last()
+        return word.lowercase() in ABBREVIATIONS
+    }
+
+    /**
+     * Split into sentences, keeping terminal punctuation attached.
+     *
+     * A split after "Mr." / "Dr." / "U.S." / "J." is not a sentence end, so those pieces are
+     * joined again. Erring this way is the safe direction: merging two real sentences only
+     * delays a boundary, whereas splitting at an abbreviation inserts an audible pause into a
+     * name. [packSentences] still enforces the maximum length either way, so an over-merged
+     * pair is split later rather than mis-paused here.
+     */
     fun sentences(text: String): List<String> {
-        val parts = Regex("(?<=[.!?…。！？])\\s+").split(text.trim())
-        return parts.map { it.trim() }.filter { it.isNotEmpty() }
+        val out = ArrayList<String>()
+        // Flush at paragraph breaks too: dialogue lines without terminal
+        // punctuation ("—Where?\n—Home.") used to merge across the break into the
+        // next paragraph's sentence, burying a real pause. Within a paragraph the
+        // existing rules apply unchanged.
+        val normalized = text.replace("\r\n", "\n").replace('\r', '\n')
+        for (paragraph in normalized.split(Regex("\n\\s*\n"))) {
+            val parts = SENTENCE_BOUNDARY.split(paragraph.trim())
+            val pending = StringBuilder()
+            for (part in parts) {
+                val piece = part.trim()
+                if (piece.isEmpty()) continue
+                if (pending.isNotEmpty()) pending.append(' ')
+                pending.append(piece)
+                if (endsWithAbbreviation(pending.toString())) continue
+                out.add(pending.toString().trim())
+                pending.setLength(0)
+            }
+            // A trailing abbreviation ("...and so on, etc.") must not be dropped.
+            if (pending.isNotBlank()) out.add(pending.toString().trim())
+        }
+        return out
     }
 
     /**
@@ -57,12 +122,18 @@ object TextOps {
             if (cur.length + w.length + 1 > maxLen && cur.isNotEmpty()) {
                 out += cur.toString().trim(); cur.setLength(0)
             }
-            // single monstrous token: chop it
+            // single monstrous token: chop it - but never through a surrogate
+            // pair (an emoji cut in half becomes replacement characters in the
+            // phonemizer input). If the char before the cut is a high surrogate,
+            // the pair straddles the cut, so end one char earlier.
             if (w.length > maxLen) {
                 var i = 0
                 while (i < w.length) {
-                    out += w.substring(i, minOf(i + maxLen, w.length))
-                    i += maxLen
+                    var end = minOf(i + maxLen, w.length)
+                    if (end < w.length && end > i && w[end - 1].isHighSurrogate()) end--
+                    if (end <= i) end = minOf(i + 2, w.length) // one code point wider than the slot
+                    out += w.substring(i, end)
+                    i = end
                 }
             } else {
                 if (cur.isNotEmpty()) cur.append(' ')

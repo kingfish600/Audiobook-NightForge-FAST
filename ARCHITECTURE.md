@@ -15,7 +15,10 @@ offline: the model ships inside the APK and the app has no INTERNET permission.
 
 ```
 chapter text
-  -> TextOps.splitIntoChunks(maxLen = segmentChars)      sentence-aware packing
+  -> TextOps.splitIntoChunks(maxLen = segmentChars)      sentence-aware packing;
+                                                        abbreviations ("Mr.", "U.S.") do not
+                                                        end a sentence, so pauses land at
+                                                        real sentence ends
   -> MisakiG2P.phonemize(chunk)                            text -> misaki-style IPA
   -> PhonemeIds.sanitize + TextChunker.chunk(<= 510)       drop OOV chars, cap length
   -> PhonemeIds.encode                                   [0] + ids + [0]
