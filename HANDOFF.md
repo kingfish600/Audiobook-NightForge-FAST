@@ -35,6 +35,8 @@ its UI flow: same screen/worker shape, new engine.
 | Shared Gradle home | `/home/kingfish600/workspace/tools/gradle-home` |
 | adb | `/home/kingfish600/workspace/tools/sdk/platform-tools/adb` |
 | Test book (smoke) | `samples/smoke-book.txt` |
+| License / notices | `LICENSE` (Apache-2.0), `NOTICE`, `THIRD_PARTY_NOTICES.md`, `licenses/APACHE-2.0.txt` |
+| F-Droid readiness + draft metadata | `F-DROID.md` |
 
 ## 3. Current state ← START HERE
 
@@ -199,6 +201,10 @@ Two threads is the sweet spot on both; the default setting is 2.
    before any store distribution.
 6. The `.m4b` Apple chapter track is optional (off by default); only Nero `chpl`
    is always embedded.
+7. **Publishing**: the project is Apache-2.0 and free. A GitHub release still needs
+   (a) a dedicated release keystore (the current APK is debug-signed), (b) the repo
+   pushed to GitHub with a `v1.0.0` tag. F-Droid can follow later - see
+   `F-DROID.md` for the checklist and draft metadata.
 
 ## 9. Gotchas that already cost time
 

@@ -1,0 +1,19 @@
+Audiobook NightForge FAST
+Copyright 2026 kingfish600
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes work derived from Audiobook NightForge
+(https://github.com/kingfish600/Audiobook-NightForge), Copyright 2026 kingfish600,
+licensed under the MIT License.
+
+It bundles the Paradee-8M-v1.3 text-to-speech model
+(https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3), Copyright Sahil Mahendrakar,
+licensed under the Apache License, Version 2.0. Paradee is a distillation of
+Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M), Apache-2.0.
+
+It bundles English G2P lexicon data from misaki
+(https://github.com/hexgrad/misaki), licensed under the Apache License, Version 2.0,
+and uses ONNX Runtime (https://github.com/microsoft/onnxruntime), MIT-licensed.
+
+See THIRD_PARTY_NOTICES.md for the full component list.

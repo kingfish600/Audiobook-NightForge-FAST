@@ -1,7 +1,7 @@
 # Third-party notices
 
-NightForge FAST's own code is MIT-licensed (see `LICENSE`), derived from
-Audiobook NightForge. It builds on these open-source projects:
+NightForge FAST's own code is Apache-2.0-licensed (see `LICENSE` and `NOTICE`),
+with portions derived from Audiobook NightForge (MIT). It builds on these open-source projects:
 
 | Component | License | Use |
 |---|---|---|

@@ -78,3 +78,9 @@ spot on both devices; more threads only add contention.
 - [misaki](https://github.com/hexgrad/misaki) by hexgrad (Apache-2.0) for the English G2P
   design and lexicon.
 - The app shell is derived from Audiobook NightForge (MIT).
+
+## License
+
+NightForge FAST is free software under the [Apache License 2.0](LICENSE), with a
+[NOTICE](NOTICE) file listing bundled third-party work. It is not sold; it is
+meant to be built, shared and (eventually) distributed by F-Droid.
