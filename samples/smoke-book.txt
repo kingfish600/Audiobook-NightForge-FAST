@@ -1,0 +1,13 @@
+FAST ALPHA SMOKE TEST
+
+Chapter 1: The Short One
+
+This is a smoke test of the Paradee engine. It should sound like a clear voice reading a book, with stress on the right syllables. Numbers like 42 and 1,000 should be spoken, not skipped. Contractions shouldn't break: we're, they'll, it's, and don't.
+
+Chapter 2: A Longer One
+
+Audiobooks are a strange kind of software problem. The text is long, the audio is long, and the device is small. NightForge renders one chapter at a time while you sleep, then plays the result like any other audiobook. Paradee is an eight million parameter model distilled from Kokoro, so it speaks with one voice, quickly, on a phone or a tablet.
+
+Chapter 3: The End
+
+That's all. If you can hear all three chapters, the engine, the chunker, and the encoder all work.

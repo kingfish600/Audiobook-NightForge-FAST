@@ -1,0 +1,32 @@
+NOTICE
+======
+
+The G2P data and code in this directory and in the app derive from the
+following Apache-2.0 projects. No GPL-licensed component (eSpeak NG,
+sherpa-onnx) is used.
+
+1. misaki 0.9.4 -- https://github.com/hexgrad/misaki
+   Copyright (c) 2024 Hexgrad
+   License: Apache License 2.0
+   Used: the English G2P pipeline design (tokenizer, lexicon lookup,
+   morphology, stress rules, number expansion) and its US English lexicon
+   (us_gold.json + us_silver.json), shipped in app/src/main/assets/g2p/.
+
+2. Paradee -- https://github.com/sahilmahendrakar/paradee (local clone /tmp/paradee)
+   License: Apache License 2.0
+   Used: the OOV G2P model (g2p.onnx), its input/output vocabularies and the
+   English word list inside data/g2p.json.gz, shipped in
+   app/src/main/assets/g2p/.
+
+3. spaCy / en_core_web_sm -- https://spacy.io
+   License: MIT / MIT
+   Used for VALIDATION ONLY (scripts/g2p/validate.py runs the real misaki
+   pipeline to compare against). Not shipped in the app.
+
+4. num2words -- https://github.com/savoirfairelinux/num2words
+   License: LGPL-2.1 (used at validation time by misaki only; the app uses an
+   independent Apache-2.0-compatible port of the English number names in
+   app/src/main/java/com/forge/nightforgefast/g2p/Numbers.kt).
+
+5. Project Gutenberg text used by the validation corpus (scripts/g2p/corpus.txt)
+   is public domain ("Pride and Prejudice", Jane Austen, 1813).

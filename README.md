@@ -1,114 +1,72 @@
-# Audiobook NightForge
+# Audiobook NightForge FAST Alpha
 
-Convert EPUB/TXT/PDF ebooks into audiobooks **fully offline, on your phone** — no server,
-no cloud, no Termux. Renders each chapter with the Kokoro-82M neural TTS model
-(multilingual, dozens of voices) running on-device via [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx).
+Convert EPUB/TXT/PDF ebooks into audiobooks **fully offline, on your Android device** —
+no server, no cloud, no account. FAST Alpha is a spin-off of
+[Audiobook NightForge](https://github.com/kingfish600/Audiobook-NightForge) that swaps
+sherpa-onnx for a single tiny model: **Paradee-8M-v1.3**, an 8M-parameter TTS distilled
+from Kokoro-82M.
 
-Designed around a simple insight: *real-time TTS reading fights your battery and
-stutters; rendering while charging eliminates both.*
+- **Fast.** The int8 ONNX graph is 8.5 MB and runs ~60× faster than real time on one CPU
+  thread (desktop reference). Measured on the low-power Onn test tablet: **13.6× realtime**
+  at 2 threads (RTF 0.073), so a 10-hour audiobook is under an hour of rendering.
+- **Small.** One bundled model, four English voices, no downloads, no model manager.
+- **Offline by construction.** The app has no `INTERNET` permission at all.
 
 ## How it works
 
-1. **Import** an EPUB, TXT, or PDF (system file picker — EPUB parsed natively; PDFs must be born-digital text, not scans).
-2. Pick a **voice** (curated Kokoro voice list) and **speed**.
-3. Hit **Render**. Background work (WorkManager) synthesizes chapter-by-chapter:
-   - one persistent sherpa-onnx session (no per-sentence re-init),
-   - paragraph→sentence chunking with prefetch-friendly sizes,
-   - PCM → AAC-LC encode via `MediaCodec`, muxed to `.m4a` via `MediaMuxer` per chapter.
-4. **Render only while charging** toggle enforces the wall-power workflow at the OS level.
-5. Tap any finished chapter for instant playback (Media3/ExoPlayer mini-player), or grab
-   the `.m4a` files from app storage.
+1. **Import** an EPUB, TXT or PDF (system file picker; PDFs must be born-digital text).
+2. Pick one of the **four English voices** and a **speed**.
+3. Hit **Render**. A WorkManager job walks the book chapter by chapter:
+   - text → sentences → chunks,
+   - chunks → **phonemes** with the Kotlin misaki-compatible G2P
+     (English lexicon + a 0.9 MB OOV neural G2P for unknown words),
+   - phonemes → **Paradee** ONNX inference (24 kHz float PCM),
+   - PCM → AAC-LC (or Opus/WAV) via `MediaCodec`, muxed per chapter.
+4. Play chapters in-app (Media3), export them, or remux the whole book into one `.m4b`.
 
-## Why not just use Moon+ Reader + a TTS engine?
+## What replaced sherpa
 
-Real-time engines synthesize one sentence at a time against the reader's pace — you get
-buffering gaps when synthesis lags, and 40–50%/hour battery drain from sustained inference.
-Pre-rendering converts once (plugged in), then plays like any local audiobook (~2–5%/hour).
+| NightForge | FAST Alpha |
+|---|---|
+| sherpa-onnx JNI (vendored `.so`) | ONNX Runtime Android + Kotlin engine (`tts/`) |
+| Kokoro-82M multi-lang bundle, downloadable catalog | Paradee-8M-v1.3 int8, bundled in the APK |
+| espeak-ng front end inside sherpa | pure-Kotlin misaki-compatible G2P (`g2p/`) |
+| 53 voices via `voices.bin` | 4 English voices via the model's `voice` input |
 
 ## Building
 
-Requirements: JDK 17, Android SDK (platform 34, build-tools 34).
+See [BUILDING.md](BUILDING.md). Short version:
 
 ```bash
-./gradlew assembleDebug        # or: gradle assembleDebug
+gradle :app:assembleDebug     # needs JDK 17 + Android SDK 36
 ```
 
-Output: `app/build/outputs/apk/debug/app-debug.apk`. Install on an arm64 device (Android 10+).
+## Measured speed (Onn 100110027 tablet, Android 14, arm64)
 
-First launch: download the Kokoro int8 multi-lang model in-app (~90 MB, one time) —
-pulled from k2-fsa's release assets, stored in app-private storage, fully offline after.
+| Threads | RTF (warm) | × realtime |
+|---|---|---|
+| 1 | 0.111 | 9.0× |
+| **2** | **0.073** | **13.6×** |
+| 4 | 0.081 | 12.4× |
 
-## Tech notes
+RTF = synthesis seconds per second of audio. The full render pipeline (G2P +
+inference + AAC encoding + file I/O) measured RTF ≈ 0.15 per 280-character
+chunk on the same tablet. More threads help on flagship phones; on this tablet
+two is the sweet spot.
 
-- **sherpa-onnx v1.13.6**: prebuilt `arm64-v8a` JNI libs vendored under `app/src/main/jniLibs/`,
-  Kotlin API wrapper vendored under `com.k2fsa.sherpa.onnx`.
-- **No third-party runtime deps** beyond AndroidX/Media3/WorkManager/kotlinx +
-  commons-compress (tar.bz2 extraction). EPUB/TXT/PDF parsing is hand-rolled and unit-tested.
-- Voice ids map to Kokoro's alphabetical `voices.bin` ordering (see `Voices.kt`).
+## Limitations of the alpha
 
-## Measured performance (Snapdragon 8 Elite, plugged in)
+- **English only.** The model also carries Hindi, French and Spanish voices, but the app
+  ships only the English G2P, so only the four English voices are offered.
+- The UK voices (`bf_isabella`, `bm_fable`) currently use the US English lexicon.
+- PDFs must contain real text, not scans.
+- Paradee is a distilled 8M model: it is fast and clear, but less expressive than its
+  82M teacher.
 
-Multi-hour full-book renders, real EPUB content, per-chapter RTF tracked start to finish:
+## Credits
 
-| Engine / mode | RTF cold | RTF sustained | Notes |
-|---|---|---|---|
-| Kokoro 82M **fp32**, 6 threads, stock clocks | 0.51 | ~0.59–0.60 plateau | default recommendation |
-| Kokoro 82M **fp32**, 6 threads, perf mode | 0.44 | converges to ~0.59 | wins the first hour only |
-| Kokoro 82M **fp32**, **8 threads**, Night Forge mode | ~0.5 | **~0.62 flat at 1h+** | foreground-status fix defeats overnight throttling entirely |
-| Kokoro 82M int8, 6 threads | — | 0.7 → 1.7 spiral | ARM int8 kernels underperform |
-| Piper Lite int8 | ~0.30 | ~0.30 flat | thermally trivial; audibly flatter |
-
-**Findings worth stealing:**
-
-- **RTF is thermally bounded — and scheduler-bounded.** Stock and boosted clocks
-  converge on the same ~0.6 equilibrium interactively. Unattended renders
-  previously collapsed to RTF 2.5+ (OEM governors revoke big cores from
-  background apps regardless of wake locks); **Night Forge mode** holds the app
-  foreground and eliminates the collapse: 8-thread sustained 0.62 at the one-hour
-  mark, no degradation.
-- **Mode choice is a book-length decision**: short content finishes inside perf
-  mode's golden hour; overnight novels do the same job either way.
-- **Quality is independent of speed.** Same model, same output bits at any RTF;
-  faster rendering buys more books per night, not better ones.
-- On modern flagship ARM the fp32 model can be ~2× **faster** than its int8
-  variant — always benchmark before assuming quantized is quicker.
-
-Listening verdict (by the project author): Kokoro fp32 sounds clearly better than
-both alternatives; Piper trades noticeable naturalness for ~2× more speed and a
-30 MB footprint — the right choice for modest hardware.
-
-RTF = synthesis time ÷ audio duration; below 1.0 renders faster than realtime.
-
-## Accessibility
-
-NightForge targets TalkBack compatibility: every interactive control carries a
-spoken label. Feedback from screen-reader users is especially welcome — open an
-issue with what you hear and what you expected.
-
-## Drop-in models (no rebuild required)
-
-NightForge can run any sherpa-onnx offline TTS bundle you place on the device:
-
-1. On a PC, copy a model folder to `Android/data/com.forge.audiobookforge/files/models/<YourName>/` over USB
-2. Required contents: one model `.onnx`, `tokens.txt`, and for multi-voice Kokoro-style engines a `voices.bin`; `espeak-ng-data/` as shipped by upstream bundles
-3. Reopen Settings → **Drop-in models (USB)** → tap **Use**
-
-Same-family models (future Kokoro releases, other Piper voices, Matcha) drop straight in. Engines requiring *new native code* would need an app update — the inference library is versioned with the app.
-
-## Roadmap
-
-- Single-file `.m4b` output ✅ shipped in v0.6.0 — lossless AAC remux of all chapters into one file; per-chapter files remain untouched (AAC books only). Chapter visibility depends on device muxer + player: Apple-style tracks are written when the device supports them (Settings toggle, off by default); Nero `chpl` atoms are always embedded.
-- ~~PDF input~~ ✅ shipped in v0.3.0 (born-digital text via PdfBox-Android)
-- Per-chapter parallelism / NNAPI execution provider experiments
-- Export/share rendered books ✅ covered for audiobook players via the v0.6.0 single-file .m4b export (imports into Smart AudioBook Player, Listen, Voice, etc.)
-- ~~Screen-off throttling~~ ✅ shipped in v0.3.4 — opt-in **"Keep screen awake
-  while forging"** holds the display on (zero-brightness recommended) so ROM
-  gaming clocks persist through plugged-in overnight renders.
-
-**Won't fix:** MOBI/AZW3 input — proprietary, declining format; convert to EPUB once with Calibre instead (Amazon itself dropped MOBI uploads in 2022). DRM-protected files are out of scope permanently.
-
-## License
-
-**This project is MIT-licensed** — see [LICENSE](LICENSE). Do what you like with the code.
-
-Third-party components keep their own licenses, none changed by bundling: sherpa-onnx (Apache-2.0), Kokoro model weights (Apache-2.0, hexgrad/kokoro), pdfbox-android (Apache-2.0), commons-compress (Apache-2.0). Full details in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [Paradee](https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3) by Sahil Mahendrakar
+  (Apache-2.0), distilled from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M).
+- [misaki](https://github.com/hexgrad/misaki) by hexgrad (Apache-2.0) for the English G2P
+  design and lexicon.
+- The app shell is derived from Audiobook NightForge (MIT).

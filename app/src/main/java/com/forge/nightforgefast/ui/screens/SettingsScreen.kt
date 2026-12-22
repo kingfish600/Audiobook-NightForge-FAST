@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -21,21 +20,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.forge.nightforgefast.di.LocalAppContainer
-import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen() {
     val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
     val threads by container.settings.numThreads.collectAsState()
     val charging by container.settings.requireCharging.collectAsState()
-    val modelUi by container.models.ui.collectAsState()
 
     Column(
         Modifier
@@ -45,69 +40,16 @@ fun SettingsScreen() {
     ) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                Text("TTS engine", style = MaterialTheme.typography.titleMedium)
+                Text("Engine", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "One engine is installed at a time — getting another replaces it.",
+                    "Paradee-8M-v1.3 - four English voices (af_heart, bf_isabella, am_puck, bm_fable), 24 kHz, bundled with the app (no download)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (modelUi.downloading) {
-                    Spacer(Modifier.height(8.dp))
-                    if (modelUi.indeterminate) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    } else {
-                        LinearProgressIndicator(progress = { modelUi.progress }, modifier = Modifier.fillMaxWidth())
-                    }
-                    Text(
-                        modelUi.phaseLabel + if (!modelUi.indeterminate) " · ${(modelUi.progress * 100).toInt()}%" else "",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
                 Spacer(Modifier.height(8.dp))
-                com.forge.nightforgefast.tts.ModelManager.CATALOG.forEach { opt ->
-                    val installed = modelUi.optionId == opt.id
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(opt.title, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                opt.subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        when {
-                            installed -> Text(
-                                "Installed",
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            !modelUi.downloading -> TextButton(
-                                onClick = { scope.launch { container.models.download(opt) } },
-                            ) { Text("Get") }
-                        }
-                    }
-                }
-
-                if (!modelUi.ready && modelUi.error != null) {
-                    Text(modelUi.error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-                modelUi.error?.takeIf { modelUi.ready }?.let {
-                    Text("Download failed: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-                modelUi.notice?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (modelUi.error != null) MaterialTheme.colorScheme.onSurfaceVariant
-                                else MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Row {
-                    TextButton(onClick = { container.models.deleteModel() }) { Text("Delete installed model") }
+                OutlinedButton(onClick = { container.engine.release() }) {
+                    Text("Free engine memory")
                 }
             }
         }
@@ -119,8 +61,8 @@ fun SettingsScreen() {
                 Spacer(Modifier.height(8.dp))
                 Text("CPU threads: $threads")
                 Text(
-                    "More isn't better past the sweet spot — for Kokoro, 6 is typically fastest; " +
-                        "7–8 can be slower due to thread contention. Piper is less sensitive.",
+                    "2 threads is fastest on low-power tablets (measured 13.6× realtime vs 12.4× at 4); " +
+                        "flagship phones can use 4–6. More threads past the sweet spot is slower, not faster.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -341,15 +283,10 @@ fun SettingsScreen() {
             }
         }
 
-        Spacer(Modifier.height(16.dp))
-        OutlinedButton(onClick = { container.kokoroEngine.release() }) {
-            Text("Unload engine from memory")
-        }
-
         Spacer(Modifier.height(24.dp))
         Text(
             "Audiobook NightForge ${com.forge.nightforgefast.BuildConfig.VERSION_NAME} — forges EPUB/TXT/PDF books into " +
-                ".ogg/.m4a/.wav chapters fully offline using Kokoro-82M via sherpa-onnx. Forging runs as background work " +
+                ".ogg/.m4a/.wav chapters fully offline using Paradee-8M-v1.3 (four English voices, 24 kHz). Forging runs as background work " +
                 "and can be restricted to charging state so it never touches your battery.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

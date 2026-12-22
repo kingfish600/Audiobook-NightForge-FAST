@@ -18,8 +18,9 @@ interface SpeechEngine {
     /**
      * Synthesizes [text] into mono float PCM at [sampleRate], or null when the
      * engine is not loaded / inference failed. [speed] 1.0 is normal; > 1 is faster.
+     * [voice] is the model's speaker index (0 when the model has one voice).
      */
-    fun synthesize(text: String, speed: Float = 1.0f): FloatArray?
+    fun synthesize(text: String, speed: Float = 1.0f, voice: Int = 0): FloatArray?
 
     /** Terminal: frees the native session. */
     fun release()

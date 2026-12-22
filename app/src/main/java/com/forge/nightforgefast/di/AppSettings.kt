@@ -12,7 +12,7 @@ class AppSettings(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("forge_settings", Context.MODE_PRIVATE)
 
-    private val _numThreads = MutableStateFlow(prefs.getInt(KEY_THREADS, 4))
+    private val _numThreads = MutableStateFlow(prefs.getInt(KEY_THREADS, 2))
     val numThreads: StateFlow<Int> = _numThreads.asStateFlow()
 
     // Apple-style chapter track in single-file .m4b exports. Some vendor media
@@ -28,7 +28,7 @@ class AppSettings(context: Context) {
     private val _segmentChars = MutableStateFlow(prefs.getInt(KEY_SEGMENT, 280))
     val segmentChars: StateFlow<Int> = _segmentChars.asStateFlow()
 
-    private val _codec = MutableStateFlow(prefs.getString(KEY_CODEC, "opus") ?: "opus")
+    private val _codec = MutableStateFlow(prefs.getString(KEY_CODEC, "aac") ?: "aac")
     val codec: StateFlow<String> = _codec.asStateFlow()
 
     // "off" | "day" | "night" — migrates the old boolean toggle (true -> night)

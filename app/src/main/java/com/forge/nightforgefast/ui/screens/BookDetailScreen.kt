@@ -1,6 +1,8 @@
 package com.forge.nightforgefast.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -109,10 +112,30 @@ fun BookDetailScreen(bookId: String?) {
                     if (book.author.isNotBlank()) Text(book.author, style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(10.dp))
 
-                    // One bundled model, one voice: nothing to pick.
+                    // One bundled model, four English voices.
+                    Text("Voice", style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        com.forge.nightforgefast.tts.ParadeeVoices.ENGLISH.forEach { v ->
+                            FilterChip(
+                                selected = book.voice == v.name,
+                                onClick = {
+                                    book.voice = v.name
+                                    container.library.save(book)
+                                },
+                                label = { Text(v.name) },
+                            )
+                        }
+                    }
                     Text(
-                        "Voice: af_heart (Paradee-8M-v1.1)",
-                        style = MaterialTheme.typography.bodyMedium,
+                        com.forge.nightforgefast.tts.ParadeeVoices.byName(book.voice).label +
+                            " · Paradee-8M-v1.3",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
                     Spacer(Modifier.height(6.dp))

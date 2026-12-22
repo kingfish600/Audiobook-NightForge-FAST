@@ -24,8 +24,10 @@ data class Book(
     val sourceFileName: String,
     val importedAtEpochMs: Long,
     val chapters: List<Chapter>,
-    // Paradee-8M-v1.1 speaks a single voice (Kokoro's af_heart), so there is
-    // no voice id to store any more - only the reading speed.
+    // Paradee-8M-v1.3 speaks eight voices; the app offers the four English
+    // ones (see ParadeeVoices). Stored by name so a model update cannot
+    // silently remap a book to a different speaker.
+    var voice: String = "af_heart",
     var speed: Float = 1.0f,
 ) {
     val doneCount: Int get() = chapters.count { it.status == ChapterStatus.DONE }

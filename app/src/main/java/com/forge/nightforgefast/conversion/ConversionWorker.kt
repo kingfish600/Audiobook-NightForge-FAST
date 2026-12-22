@@ -199,17 +199,20 @@ class ConversionWorker(
             for ((n, chunk) in chunks.withIndex()) {
                 if (controller.cancelRequested) throw kotlinx.coroutines.CancellationException("stopped")
                 val t0 = System.nanoTime()
-                val audio = checkNotNull(engine.synthesize(chunk, book.speed)) { "Engine not loaded" }
-                val pcm = if (audio.sampleRate != sampleRate) {
-                    com.forge.nightforgefast.audio.AudioOps.resampleLinear(audio.samples, audio.sampleRate, sampleRate)
-                } else audio.samples
+                val audio = checkNotNull(
+                    engine.synthesize(chunk, book.speed, com.forge.nightforgefast.tts.ParadeeVoices.index(book.voice))
+                ) { "Engine not loaded" }
+                val engineRate = engine.sampleRate
+                val pcm = if (engineRate != sampleRate) {
+                    com.forge.nightforgefast.audio.AudioOps.resampleLinear(audio, engineRate, sampleRate)
+                } else audio
                 if (writer != null) writer.writePcm(pcm) else {
                     com.forge.nightforgefast.audio.Wav.append(wavOut!!, pcm)
                     wavSamples += pcm.size
                 }
 
                 val synthSec = (System.nanoTime() - t0) / 1e9
-                val audioSec = audio.samples.size.toDouble() / audio.sampleRate
+                val audioSec = audio.size.toDouble() / engineRate
                 val rtf = if (audioSec > 0) (synthSec / audioSec).toFloat() else 0f
                 charsDone += chunk.length
                 rtfWindow.addLast(rtf)

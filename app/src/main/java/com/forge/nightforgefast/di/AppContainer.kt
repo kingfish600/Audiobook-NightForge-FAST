@@ -19,7 +19,7 @@ class AppContainer(private val context: Context) : ContainerApi {
     override val library = LibraryRepository(context)
 
     /**
-     * The one engine: Paradee-8M-v1.1, a single-voice distilled Kokoro that
+     * The one engine: Paradee-8M-v1.3, a distilled Kokoro that
      * lives entirely in the APK. Created lazily so the first frame never pays
      * for ONNX Runtime start-up.
      */
@@ -36,7 +36,7 @@ class AppContainer(private val context: Context) : ContainerApi {
         val loadError = engine.load(settings.numThreads.value)
         if (loadError != null) return@withContext loadError
 
-        val audio = engine.synthesize(PREVIEW_TEXT, book.speed)
+        val audio = engine.synthesize(PREVIEW_TEXT, book.speed, com.forge.nightforgefast.tts.ParadeeVoices.index(book.voice))
             ?: return@withContext "Synthesis failed - engine not loaded."
         if (audio.isEmpty()) return@withContext "Synthesis produced no audio."
 

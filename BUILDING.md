@@ -1,59 +1,59 @@
-# Building NightForge from scratch
+# Building NightForge FAST
 
-No special hardware, no private keys, no secrets in the repo. Any machine with
-the standard Android toolchain can build and sign a working APK.
+Android app (Kotlin + Compose). Requirements: JDK 17, Android SDK platform 36 + build-tools 36.
 
-## Toolchain
-
-- JDK 17 (Temurin or any)
-- Android SDK: platform 34, build-tools 34.x
-- Gradle 8.7+ (or the wrapper if present)
+## This machine
 
 ```bash
-export JAVA_HOME=/path/to/jdk-17
-export ANDROID_HOME=/path/to/android-sdk
-git clone https://github.com/kingfish600/Audiobook-NightForge
-cd Audiobook-NightForge
-gradle assembleRelease          # or ./gradlew if wrapper is used
-# output: app/build/outputs/apk/release/app-release.apk
+export JAVA_HOME=/home/kingfish600/workspace/tools/jdk-17.0.20.1+1
+export ANDROID_HOME=/home/kingfish600/workspace/android-sdk
+export ANDROID_USER_HOME=/home/kingfish600/workspace/tools/gradle-home/android-user
+export GRADLE_USER_HOME=/home/kingfish600/workspace/tools/gradle-home
+G=/home/kingfish600/workspace/tools/gradle-8.7/bin/gradle
+
+# debug APK
+$G :app:assembleDebug --no-daemon
+
+# unit tests
+$G :app:testDebugUnitTest --no-daemon
+
+# release (R8, signed with the debug keystore when no keystore.properties exists)
+$G :app:assembleRelease --no-daemon
 ```
 
-## Signing
+Outputs land in `app/build/outputs/apk/`.
 
-Release builds fall back to the debug keystore at `$ANDROID_USER_HOME`
-(default `~/.android/debug.keystore`) so sideloading "just works" and updates
-install over each other. For Play Store upload, configure your own keystore:
+Only one Gradle run at a time: `app/build/` and the shared Gradle home are not
+concurrency-safe.
 
-```kotlin
-// app/build.gradle.kts — signingConfigs.release
-```
-
-## Making changes safely
-
-1. Read `ARCHITECTURE.md` first; respect its six invariants.
-2. After ANY scripted edit to source files, re-read the file from disk and
-   assert your change is present. Trust builds + git diffs, not tool output.
-3. Bump versionCode every release (it once froze at 29 for many releases —
-   verify with `aapt dump badging` before committing).
-4. Run `aapt dump badging app/build/outputs/apk/release/app-release.apk` after
-   every successful build.
-
-## Producing a Play Store bundle
+## Install on the test tablet
 
 ```bash
-gradle bundleRelease
-# output: app/build/outputs/bundle/release/app-release.aab
+ADB=/home/kingfish600/workspace/tools/sdk/platform-tools/adb
+$ADB -s 002723161013352 install -r app/build/outputs/apk/debug/app-debug.apk
+$ADB -s 002723161013352 shell am start -n com.forge.nightforgefast/.MainActivity
 ```
 
-Upload needs: a Google Play developer account (one-time fee), the AAB,
-a privacy policy URL (`PRIVACY.md` in this repo — the app collects nothing),
-and Play Console's data-safety form (answers: no data collected, no sharing).
+The tablet is an Onn 100110027 (Android 14, arm64-v8a, 2000x1200). If the screen
+locks, the PIN is `1111`. Keep it awake during long renders:
 
-## Where a smaller local LLM can help maintenance
+```bash
+$ADB -s 002723161013352 shell svc power stayon true
+```
 
-The design decisions are already recorded (ARCHITECTURE.md invariants, commit
-messages as narrative). Maintenance-mode tasks that do NOT require frontier
-scale: version bumps, dependency updates, adding a model to ModelManager.CATALOG,
-string/UI tweaks following existing patterns, running the release checklist.
-Architecture-level changes are rarer and benefit from stronger models — but by
-then you'll have the docs above, which is most of the conversation anyway.
+## Layout
+
+```
+app/src/main/java/com/forge/nightforgefast/
+  audio/        AAC/Opus/WAV writers, .m4b exporter, resampling
+  conversion/   WorkManager worker + UI state controller
+  data/         library repository, book model, EPUB/TXT/PDF parsers
+  di/           hand-rolled container + settings
+  g2p/          text -> misaki-style phonemes (Kotlin port + lexicon assets)
+  playback/     Media3 player controller
+  tts/          Paradee ONNX engine (ONNX Runtime Android)
+  ui/           Compose screens, night-forge screen, mini player
+app/src/main/assets/
+  paradee/      Paradee-8M-v1.1 int8 ONNX graph + phoneme vocab
+  g2p/          English lexicon + OOV G2P model
+```

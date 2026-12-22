@@ -150,7 +150,7 @@ object M4bExporter {
         }
 
         val totalMs = baseUs / 1_000
-        ChapterBox.writeChapters(tmp, entries, totalMs)
+        ChapterBox.writeChapters(tmp, entries)
         neroOk = ChapterBox.verifyChpl(tmp)
         if (textTrack >= 0) {
             ChapterBox.injectChapReference(tmp)
@@ -177,7 +177,7 @@ private object ChapterBox {
 
     private data class Child(val type: String, val bytes: ByteArray)
 
-    fun writeChapters(f: File, chapters: List<M4bExporter.Entry>, totalMs: Long) {
+    fun writeChapters(f: File, chapters: List<M4bExporter.Entry>) {
         // Top-level walk to locate moov (must be last box). Uses RandomAccessFile
         // because InputStream.skip() may legally skip FEWER bytes than requested,
         // silently desyncing the scan. On failure the exception carries the full
@@ -207,7 +207,7 @@ private object ChapterBox {
             p += sz
         }
 
-        val chplPayload = buildPayload(chapters, totalMs)
+        val chplPayload = buildPayload(chapters)
         val chpl = box("chpl", chplPayload)
         val udta = box("udta", chpl) // fresh udta containing only our chpl
 
@@ -442,22 +442,37 @@ private object ChapterBox {
         return arr
     }
 
-    private fun buildPayload(chapters: List<M4bExporter.Entry>, totalMs: Long): ByteArray {
-        val titles = chapters.map { (t, _) -> t.take(200).toByteArray(Charsets.UTF_8) }
-        var body = 4 + chapters.size * 9 + titles.sumOf { 1 + it.size }
-        val buf = ByteBuffer.allocate(8 + body).order(java.nio.ByteOrder.BIG_ENDIAN)
-        buf.put(0.toByte()); buf.putShort(0); buf.put(0.toByte())   // version 0, flags
-        buf.putInt(chapters.size)
-        for ((i, e) in chapters.withIndex()) {
-            val endMs = chapters.getOrNull(i + 1)?.startMs ?: totalMs
-            buf.putInt((e.startMs * 10_000).toInt())
-            buf.putInt((endMs.coerceAtLeast(e.startMs) * 10_000).toInt())
+    /**
+     * Nero `chpl` payload, per the published spec:
+     * version(1) flags(3) reserved(4) count(1), then per chapter
+     * start(8, 100 ns units) titleLen(1) title(UTF-8).
+     *
+     * The atom holds at most 255 chapters (one-byte count); longer books keep
+     * the first 255 and rely on the per-file chapter list for the rest.
+     */
+    private fun buildPayload(chapters: List<M4bExporter.Entry>): ByteArray {
+        val capped = chapters.take(255)
+        val titles = capped.map { (t, _) -> titleBytes(t) }
+        val body = 4 + 4 + 1 + capped.indices.sumOf { 8 + 1 + titles[it].size }
+        val buf = ByteBuffer.allocate(body).order(java.nio.ByteOrder.BIG_ENDIAN)
+        buf.put(0.toByte()); buf.put(byteArrayOf(0, 0, 0))   // version 0, flags
+        buf.putInt(0)                                        // reserved
+        buf.put(capped.size.toByte())
+        for ((i, e) in capped.withIndex()) {
+            buf.putLong(e.startMs * 10_000L)                  // start in 100 ns units
             val t = titles[i]
-            buf.put(t.size.coerceAtMost(255).toByte())
-            buf.put(t, 0, t.size.coerceAtMost(255))
+            buf.put(t.size.toByte())
+            buf.put(t)
         }
         buf.flip()
         val arr = ByteArray(buf.remaining()); buf.get(arr); return arr
+    }
+
+    /** UTF-8 bytes of [title], shortened on character boundaries to fit one length byte. */
+    private fun titleBytes(title: String): ByteArray {
+        var s = title
+        while (s.length > 1 && s.toByteArray(Charsets.UTF_8).size > 255) s = s.dropLast(1)
+        return s.toByteArray(Charsets.UTF_8)
     }
 
     private fun box(type: String, payload: ByteArray): ByteArray {

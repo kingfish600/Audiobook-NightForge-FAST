@@ -1,82 +1,94 @@
-# Architecture — Audiobook NightForge
+# Architecture — NightForge FAST Alpha
 
 A map for maintainers (human or machine). Read top to bottom; each layer only
 talks to the ones above it.
 
 ## The one-paragraph version
 
-Books are imported by format parsers into `Book`/`Chapter` records. Forging is
-a WorkManager job (`ConversionWorker`) that walks chapters, synthesizes audio
-via sherpa-onnx (`KokoroEngine`), and writes per-chapter files. Playback uses
-Media3. Everything is offline; the only network use is explicit voice-model
-downloads.
+Books are imported by format parsers into `Book`/`Chapter` records. Forging is a
+WorkManager job (`ConversionWorker`) that walks chapters, chunks text, turns it
+into phonemes (`MisakiG2P`), synthesizes audio with Paradee (`ParadeeEngine` via
+ONNX Runtime), and writes per-chapter files. Playback uses Media3. Everything is
+offline: the model ships inside the APK and the app has no INTERNET permission.
+
+## The render pipeline
+
+```
+chapter text
+  -> TextOps.splitIntoChunks(maxLen = segmentChars)      sentence-aware packing
+  -> MisakiG2P.phonemize(chunk)                            text -> misaki-style IPA
+  -> PhonemeIds.sanitize + TextChunker.chunk(<= 510)       drop OOV chars, cap length
+  -> PhonemeIds.encode                                   [0] + ids + [0]
+  -> ParadeeEngine (OrtSession)                           24 kHz float PCM
+  -> AacChapterWriter / Wav / Opus                         per-chapter .m4a/.wav/.ogg
+  -> M4bExporter (optional)                                one .m4b with chapters
+```
 
 ## Module map
 
 ```
 di/AppContainer        composition root; owns all singletons, reached via
-                       (application as ForgeApp).container (NOT CompositionLocal —
-                       standalone activities have no provider tree)
-data/model             Book, Chapter, ChapterStatus; persisted alongside audio files
+                       (application as ForgeApp).container (NOT CompositionLocal)
+data/model             Book (voice name, speed), Chapter, ChapterStatus
 data/parser            EpubParser / TxtParser / PdfParser -> ParsedBook(title, chapters)
                        PdfParser.sanitize() strips PDF font-map garbage BEFORE TTS
-                       (ligatures, thorn/eth, zero-widths) — prevents "PDF lisp"
-tts/ModelManager       catalog downloads (k2-fsa tar.bz2), verify-before-replace,
-                       one-model-at-a-time, plus the USB DROP-IN BAY:
-                       getExternalFilesDir(null)/models/<Name>/ with *.onnx +
-                       tokens.txt (+voices.bin for Kokoro-style). Engine family is
-                       detected by layout (voices.bin present => KOKORO else VITS)
-tts/KokoroEngine       wraps com.k2fsa.sherpa.onnx JNI; chooseModelFile(prefers int8);
-                       load() takes a directory — same call for catalog & drop-ins
-conversion/            ConversionController: StateFlow<ConversionState>
-                       ConversionWorker: doWork() promotes its own thread to
-                       THREAD_PRIORITY_URGENT_AUDIO (WorkManager starts threads at
-                       BACKGROUND priority — do not remove this)
-                       Unique work name "convert_<bookId>", policy REPLACE.
-                       Foreground service type specialUse (dataSync caps at 6h/day).
-audio/                 AacChapterWriter (MediaCodec AAC-LC -> .m4a per chapter),
-                       BookExporter (per-chapter export: MediaStore or SAF tree),
-                       M4bExporter (lossless AAC remux -> single .m4b) +
-                       ChapterBox (Nero chpl atom injector; requires moov LAST box,
-                       which MediaMuxer guarantees; failure message carries full box
-                       layout + head hexdump for remote diagnosis)
-ui/screens             LibraryScreen, BookDetailScreen, SettingsScreen
-ui/ForgeNightActivity  black overnight screen. Lives in ITS OWN TASK
-                       (taskAffinity="", launchMode=singleTask) so the app icon
-                       NEVER lands on it — it only ever appears after an explicit
-                       Start press. Patience timer re-arms on every state change;
-                       exits after 30s silence or book-scoped Failed.
-CrashRecorder          uncaught Java exceptions -> external files last-crash.txt;
-                       Settings exposes a Share button only when the file exists
-MainActivity           day-view keeps screen on while Running (FLAG_KEEP_SCREEN_ON)
+data/LibraryRepository import (content-sniffed format), persistence, delete tombstone
+g2p/                   English G2P, misaki-compatible:
+                       Phonemizer          the interface the TTS engine depends on
+                       MisakiG2P           Context entry point; lazy load, one OOV session
+                       EnglishG2P          tokenize -> lookup -> fallback pipeline
+                       MisakiLexicon       gold + silver + Paradee word lists
+                       MjTokenizer/MjToken misaki-style tokenization
+                       Numbers             number/currency/ordinal expansion
+                       OovG2P              Paradee g2p.onnx (CTC) for unknown words
+                       PhonemeSet          stress/feature helpers
+                       G2PAssets           assets/g2p/* loading
+tts/                   SpeechEngine         interface (sampleRate/load/synthesize/release)
+                       ParadeeEngine        ORT session, asset copy + sha256 cache,
+                                            optional `voice` input, synchronized inference
+                       PhonemeIds           vocab encoding, 510-phoneme cap
+                       TextChunker          word-boundary splitting
+                       ParadeeVoices        the four English voices (model indices)
+conversion/            ConversionController StateFlow<ConversionState>
+                       ConversionWorker     foreground WorkManager job; promotes its
+                                            thread to URGENT_AUDIO; holds wake locks
+audio/                 AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps,
+                       BookExporter, M4bExporter (+ Nero chpl chapter atom)
+playback/PlayerController  Media3 + preview player
+ui/                    ForgeRoot (nav), LibraryScreen, BookDetailScreen,
+                       SettingsScreen, ForgeNightActivity (black overnight screen,
+                       own task), MiniPlayer, theme
+probe/EngineProbeActivity  adb-only developer probe (synthesis + audio pipeline)
+```
+
+## Assets
+
+```
+assets/paradee/paradee_int8.onnx   Paradee-8M-v1.3, int8 (8.5 MB)
+assets/paradee/config.json         phoneme vocab, sample rate, voice order
+assets/g2p/lexicon.tsv.gz          misaki US gold+silver + Paradee English words
+assets/g2p/oov.json                OOV G2P model vocabularies
+assets/g2p/g2p.onnx               Paradee OOV G2P (0.9 MB)
 ```
 
 ## Invariants worth more than the code around them
 
 1. **Never let rendering depend on UI.** Worker failures must leave valid
    chapter files; the night screen finishing early must never stop a forge.
-2. **Verify before replace** on model installs — a failed download must never
-   strand the user without a working engine.
-3. **Every scripted edit ends with re-read-and-assert on disk.** This project
-   shipped four ghost patches before that rule existed (v0.3.9 x2, v0.3.10,
-   v0.6.6). Do not become the fifth.
-4. **Badging before commit**: `aapt dump badging` must show the intended
-   versionCode/versionName, else the release is fiction.
+2. **Verify before replace** on the model file cache — a failed copy must never
+   strand the user without a working engine (sidecar SHA-256).
+3. **Every scripted edit ends with re-read-and-assert on disk.**
+4. **Badging before ship**: `aapt dump badging` must show the intended
+   versionCode/versionName.
 5. **Mixed-format books** are legal but block single-file export; the UI must
    say WHY rather than hide silently.
-6. **R8 rules**: keep `com.k2fsa.sherpa.onnx.**`, `com.tom_roush.pdfbox.**`;
+6. **R8 rules**: keep `ai.onnxruntime.**`, `com.tom_roush.pdfbox.**`;
    `-dontwarn com.gemalto.jp2.**`.
 
 ## Releasing
 
 1. Bump `versionCode`/`versionName` in `app/build.gradle.kts`
-2. `gradle assembleRelease` (debug keystore fallback signs it for sideloading)
-3. Verify badging. Commit, tag vX.Y.Z, push tags from your clone
-4. APK filename carries the version; Settings footer must match installed build
-
-## Performance facts measured on Snapdragon 8 Elite (see README table)
-
-fp32 beats int8 here (ARM int8 kernel overhead); RTF ~0.44 cold, ~0.6 sustained;
-overnight throttling defeated by holding foreground status (Night Forge),
-sustaining 0.62 @ 8 threads past one hour. Always benchmark quantization on the
-target chip instead of assuming smaller = faster.
+2. `gradle assembleRelease` (debug-keystore fallback signs it for sideloading)
+3. Verify badging. Commit, tag, push.
+4. APK filename carries the version; the Settings footer must match the
+   installed build.

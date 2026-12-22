@@ -38,6 +38,12 @@
         <!-- WorkManager long-running foreground work. specialUse (not dataSync)
              because dataSync foreground services are hard-capped at 6 h/day on
              Android 14+ — overnight renders would be killed mid-book. -->
+        <!-- Developer probe, launched explicitly over adb; not user-facing. -->
+        <activity
+            android:name=".probe.EngineProbeActivity"
+            android:exported="true"
+            android:label="Engine probe" />
+
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="specialUse"
