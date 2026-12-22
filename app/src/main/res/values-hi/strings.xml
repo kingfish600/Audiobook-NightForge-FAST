@@ -141,4 +141,18 @@
     <string name="queue_remove">कतार से हटाएँ</string>
     <string name="queue_removed_snackbar">कतार से हटा दिया</string>
     <string name="book_queue_audiobook">"  ऑडियोबुक कतार में लगाएँ"</string>
+    <string name="listen_title">सुनें</string>
+    <string name="listen_now">अभी सुनें</string>
+    <string name="listen_resume">फिर से सुनें · अध्याय %1$d · %2$s</string>
+    <string name="listen_start_over">शुरुआत से सुनें</string>
+    <string name="listen_stop">सुनना बंद करें</string>
+    <string name="listen_play">चलाएँ</string>
+    <string name="listen_pause">रोकें</string>
+    <string name="listen_prev_sentence">पिछला वाक्य</string>
+    <string name="listen_next_sentence">अगला वाक्य</string>
+    <string name="listen_prev_chapter">पिछला अध्याय</string>
+    <string name="listen_next_chapter">अगला अध्याय</string>
+    <string name="listen_chapter_line">अध्याय %1$d / %2$d</string>
+    <string name="listen_position">वाक्य %1$d / %2$d · %3$s</string>
+    <string name="listen_bar_position">%1$s · %2$s</string>
 </resources>

@@ -45,7 +45,7 @@ Tablet had the same build earlier; it was disconnected at handoff time.
 
 | Front | State |
 |---|---|
-| App | v1.0.0, all features below work on device. **107 unit tests pass.** |
+| App | v1.1.0 (versionCode 3), live listening included. **114 unit tests pass.** |
 | Build | `gradle :app:assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (~57 MB) |
 | Package | `com.forge.nightforgefast`, minSdk 29, target/compile 36 |
 | Signing | Falls back to the shared debug keystore (`ANDROID_USER_HOME/debug.keystore`) when no `keystore.properties`; fine for sideloading, NOT for a store |

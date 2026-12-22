@@ -25,6 +25,9 @@ from Kokoro-82M.
    - phonemes → **Paradee** ONNX inference (24 kHz float PCM),
    - PCM → AAC-LC (or Opus/WAV) via `MediaCodec`, muxed per chapter.
 4. Play chapters in-app (Media3), export them, or remux the whole book into one `.m4b`.
+5. Or **listen live** without forging: the book is synthesized sentence by sentence
+   while it plays, with skip controls and a saved position per book that survives
+   app restarts.
 
 ## What replaced sherpa
 

@@ -64,6 +64,10 @@ conversion/            ConversionController StateFlow<ConversionState>
 audio/                 AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps,
                        BookExporter, M4bExporter (+ Nero chpl chapter atom)
 playback/PlayerController  Media3 + preview player
+playback/RealtimePlayerController  live listening: producer coroutine (G2P+Paradee)
+                       -> Channel<Piece> -> consumer -> streaming AudioTrack;
+                       skips restart the producer, position saved on the Book
+                       (resumeChapter/resumeCharOffset/resumeMs)
 ui/                    ForgeRoot (nav), LibraryScreen, BookDetailScreen,
                        SettingsScreen, ForgeNightActivity (black overnight screen,
                        own task), MiniPlayer, theme

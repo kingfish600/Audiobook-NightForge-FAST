@@ -140,4 +140,18 @@
     <string name="queue_remove">Retirer de la file</string>
     <string name="queue_removed_snackbar">Retiré de la file</string>
     <string name="book_queue_audiobook">"  Mettre en file"</string>
+    <string name="listen_title">Écouter</string>
+    <string name="listen_now">Écouter maintenant</string>
+    <string name="listen_resume">Reprendre · chapitre %1$d · %2$s</string>
+    <string name="listen_start_over">Écouter depuis le début</string>
+    <string name="listen_stop">Arrêter l\'écoute</string>
+    <string name="listen_play">Lire</string>
+    <string name="listen_pause">Pause</string>
+    <string name="listen_prev_sentence">Phrase précédente</string>
+    <string name="listen_next_sentence">Phrase suivante</string>
+    <string name="listen_prev_chapter">Chapitre précédent</string>
+    <string name="listen_next_chapter">Chapitre suivant</string>
+    <string name="listen_chapter_line">Chapitre %1$d sur %2$d</string>
+    <string name="listen_position">Phrase %1$d sur %2$d · %3$s</string>
+    <string name="listen_bar_position">%1$s · %2$s</string>
 </resources>

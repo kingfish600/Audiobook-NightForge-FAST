@@ -33,6 +33,7 @@ fun ForgeRoot() {
     val nav = rememberNavController()
     val container = LocalAppContainer.current
     val playerUi by container.player.ui.collectAsState()
+    val listenUi by container.realtime.ui.collectAsState()
 
     Scaffold(
         topBar = {
@@ -52,7 +53,17 @@ fun ForgeRoot() {
                 },
             )
         },
-        bottomBar = { if (playerUi.visible) MiniPlayer(playerUi) },
+        bottomBar = {
+            if (listenUi.visible) {
+                ListenBar(
+                    ui = listenUi,
+                    onToggle = { container.realtime.toggle() },
+                    onStop = { container.realtime.stop() },
+                )
+            } else if (playerUi.visible) {
+                MiniPlayer(playerUi)
+            }
+        },
     ) { padding ->
         NavHost(
             navController = nav,

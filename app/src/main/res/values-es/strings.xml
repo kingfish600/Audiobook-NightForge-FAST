@@ -140,4 +140,18 @@
     <string name="queue_remove">Quitar de la cola</string>
     <string name="queue_removed_snackbar">Quitado de la cola</string>
     <string name="book_queue_audiobook">"  Poner en cola"</string>
+    <string name="listen_title">Escuchar</string>
+    <string name="listen_now">Escuchar ahora</string>
+    <string name="listen_resume">Continuar · capítulo %1$d · %2$s</string>
+    <string name="listen_start_over">Escuchar desde el principio</string>
+    <string name="listen_stop">Detener la escucha</string>
+    <string name="listen_play">Reproducir</string>
+    <string name="listen_pause">Pausa</string>
+    <string name="listen_prev_sentence">Frase anterior</string>
+    <string name="listen_next_sentence">Frase siguiente</string>
+    <string name="listen_prev_chapter">Capítulo anterior</string>
+    <string name="listen_next_chapter">Capítulo siguiente</string>
+    <string name="listen_chapter_line">Capítulo %1$d de %2$d</string>
+    <string name="listen_position">Frase %1$d de %2$d · %3$s</string>
+    <string name="listen_bar_position">%1$s · %2$s</string>
 </resources>

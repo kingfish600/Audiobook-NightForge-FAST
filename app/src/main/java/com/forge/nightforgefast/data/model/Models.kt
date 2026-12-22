@@ -29,6 +29,10 @@ data class Book(
     // silently remap a book to a different speaker.
     var voice: String = "af_heart",
     var speed: Float = 1.0f,
+    // Where live listening ("Listen now") left off, so it can continue later.
+    var resumeChapter: Int = 0,
+    var resumeCharOffset: Int = 0,
+    var resumeMs: Long = 0L,
 ) {
     val doneCount: Int get() = chapters.count { it.status == ChapterStatus.DONE }
 }

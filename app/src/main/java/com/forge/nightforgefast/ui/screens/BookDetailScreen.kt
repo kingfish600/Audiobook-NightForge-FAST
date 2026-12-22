@@ -18,9 +18,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.FastRewind
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
@@ -28,6 +33,8 @@ import androidx.compose.material3.Card
 import com.forge.nightforgefast.ui.components.ForgeChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -223,6 +230,83 @@ fun BookDetailScreen(bookId: String?) {
                         onValueChangeFinished = { container.library.save(book) },
                         valueRange = 0.5f..2.0f,
                     )
+
+                    // ---- live listening: synthesize and play without forging ----
+                    Spacer(Modifier.height(10.dp))
+                    val listenUi by container.realtime.ui.collectAsState()
+                    val listeningThisBook = listenUi.visible && listenUi.bookId == book.id
+                    Text(stringResource(R.string.listen_title), style = MaterialTheme.typography.bodyMedium)
+                    if (listeningThisBook) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            stringResource(
+                                R.string.listen_chapter_line,
+                                listenUi.chapterIndex + 1,
+                                listenUi.chapterCount,
+                            ) + " · " + listenUi.chapterTitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
+                        )
+                        Text(
+                            stringResource(
+                                R.string.listen_position,
+                                listenUi.sentenceIndex + 1,
+                                listenUi.sentenceCount,
+                                fmtDur(listenUi.elapsedMs),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { container.realtime.skipChapter(-1) }) {
+                                Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.listen_prev_chapter))
+                            }
+                            IconButton(onClick = { container.realtime.skipSentence(-1) }) {
+                                Icon(Icons.Filled.FastRewind, contentDescription = stringResource(R.string.listen_prev_sentence))
+                            }
+                            FilledIconButton(onClick = { container.realtime.toggle() }) {
+                                Icon(
+                                    if (listenUi.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                    contentDescription = stringResource(
+                                        if (listenUi.playing) R.string.listen_pause else R.string.listen_play
+                                    ),
+                                )
+                            }
+                            IconButton(onClick = { container.realtime.skipSentence(1) }) {
+                                Icon(Icons.Filled.FastForward, contentDescription = stringResource(R.string.listen_next_sentence))
+                            }
+                            IconButton(onClick = { container.realtime.skipChapter(1) }) {
+                                Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.listen_next_chapter))
+                            }
+                        }
+                        TextButton(onClick = { container.realtime.stop() }) {
+                            Text(stringResource(R.string.listen_stop))
+                        }
+                    } else {
+                        val resumable = book.resumeCharOffset > 0 || book.resumeChapter > 0 || book.resumeMs > 0
+                        Button(
+                            onClick = { container.realtime.playBook(book) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Filled.Headphones, contentDescription = null)
+                            Text(
+                                if (resumable) {
+                                    stringResource(
+                                        R.string.listen_resume,
+                                        book.resumeChapter + 1,
+                                        fmtDur(book.resumeMs),
+                                    )
+                                } else {
+                                    stringResource(R.string.listen_now)
+                                }
+                            )
+                        }
+                        if (resumable) {
+                            TextButton(onClick = { container.realtime.playBook(book, 0, 0) }) {
+                                Text(stringResource(R.string.listen_start_over))
+                            }
+                        }
+                    }
 
                     Text(
                         stringResource(R.string.book_forging_hint),

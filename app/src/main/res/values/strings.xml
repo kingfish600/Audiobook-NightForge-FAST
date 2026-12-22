@@ -144,4 +144,18 @@
     <string name="queue_remove">Remove from queue</string>
     <string name="queue_removed_snackbar">Removed from queue</string>
     <string name="book_queue_audiobook">"  Queue audiobook"</string>
+    <string name="listen_title">Listen</string>
+    <string name="listen_now">Listen now</string>
+    <string name="listen_resume">Resume · Chapter %1$d · %2$s</string>
+    <string name="listen_start_over">Start from the beginning</string>
+    <string name="listen_stop">Stop listening</string>
+    <string name="listen_play">Play</string>
+    <string name="listen_pause">Pause</string>
+    <string name="listen_prev_sentence">Previous sentence</string>
+    <string name="listen_next_sentence">Next sentence</string>
+    <string name="listen_prev_chapter">Previous chapter</string>
+    <string name="listen_next_chapter">Next chapter</string>
+    <string name="listen_chapter_line">Chapter %1$d of %2$d</string>
+    <string name="listen_position">Sentence %1$d of %2$d · %3$s</string>
+    <string name="listen_bar_position">%1$s · %2$s</string>
 </resources>

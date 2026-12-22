@@ -7,6 +7,7 @@ import com.forge.nightforgefast.data.LibraryRepository
 import com.forge.nightforgefast.data.model.Book
 import com.forge.nightforgefast.g2p.MisakiG2P
 import com.forge.nightforgefast.playback.PlayerController
+import com.forge.nightforgefast.playback.RealtimePlayerController
 import com.forge.nightforgefast.tts.ParadeeEngine
 import com.forge.nightforgefast.tts.SpeechEngine
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,9 @@ class AppContainer(private val context: Context) : ContainerApi {
 
     override val conversion = ConversionController()
     override val player = PlayerController(context, library)
+    override val realtime: RealtimePlayerController by lazy {
+        RealtimePlayerController(context, engine, library, settings)
+    }
 
     /**
      * Synthesize a short sample at the book's current speed and play it.
