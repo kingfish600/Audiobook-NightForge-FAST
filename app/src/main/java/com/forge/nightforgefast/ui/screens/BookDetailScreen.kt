@@ -112,7 +112,34 @@ fun BookDetailScreen(bookId: String?) {
                     if (book.author.isNotBlank()) Text(book.author, style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(10.dp))
 
-                    // One bundled model, four English voices.
+                    // One bundled model, eight voices in four languages.
+                    // English is the default; picking a language selects its first voice.
+                    // Local state mirrors the book field: library.save() cannot
+                    // trigger recomposition (the repository emits an equal list),
+                    // so the chips must drive their own state like the speed slider.
+                    var voice by remember(book.id) { mutableStateOf(book.voice) }
+                    val selectedVoice = com.forge.nightforgefast.tts.ParadeeVoices.byName(voice)
+                    Text("Language", style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        com.forge.nightforgefast.g2p.SpeechLanguage.entries.forEach { lang ->
+                            FilterChip(
+                                selected = selectedVoice.language == lang,
+                                onClick = {
+                                    voice = com.forge.nightforgefast.tts.ParadeeVoices
+                                        .defaultFor(lang).name
+                                    book.voice = voice
+                                    container.library.save(book)
+                                },
+                                label = { Text(lang.nativeName) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Text("Voice", style = MaterialTheme.typography.bodyMedium)
                     Row(
                         modifier = Modifier
@@ -120,19 +147,22 @@ fun BookDetailScreen(bookId: String?) {
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        com.forge.nightforgefast.tts.ParadeeVoices.ENGLISH.forEach { v ->
-                            FilterChip(
-                                selected = book.voice == v.name,
-                                onClick = {
-                                    book.voice = v.name
-                                    container.library.save(book)
-                                },
-                                label = { Text(v.name) },
-                            )
-                        }
+                        com.forge.nightforgefast.tts.ParadeeVoices
+                            .forLanguage(selectedVoice.language)
+                            .forEach { v ->
+                                FilterChip(
+                                    selected = voice == v.name,
+                                    onClick = {
+                                        voice = v.name
+                                        book.voice = voice
+                                        container.library.save(book)
+                                    },
+                                    label = { Text(v.name) },
+                                )
+                            }
                     }
                     Text(
-                        com.forge.nightforgefast.tts.ParadeeVoices.byName(book.voice).label +
+                        selectedVoice.label + " · " + selectedVoice.language.displayName +
                             " · Paradee-8M-v1.3",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

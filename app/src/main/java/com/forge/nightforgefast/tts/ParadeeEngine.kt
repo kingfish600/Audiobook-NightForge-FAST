@@ -82,8 +82,9 @@ class ParadeeEngine(
     override fun synthesize(text: String, speed: Float, voice: Int): FloatArray? {
         if (text.isBlank() || !isLoaded) return null
         val modelConfig = config ?: return null
+        val voiceIndex = voice.coerceIn(0, (modelConfig.voices.size - 1).coerceAtLeast(0))
         val phonemes = try {
-            phonemizer.phonemize(text)
+            phonemizer.phonemize(text, ParadeeVoices.byIndex(voiceIndex).language)
         } catch (t: Throwable) {
             Log.e(TAG, "Phonemizer failed", t)
             return null
@@ -94,7 +95,6 @@ class ParadeeEngine(
         val chunks = TextChunker.chunk(sanitized, PhonemeIds.MAX_PHONEMES)
         if (chunks.isEmpty()) return null
         val clampedSpeed = if (speed.isFinite() && speed > 0f) speed else 1.0f
-        val voiceIndex = voice.coerceIn(0, (modelConfig.voices.size - 1).coerceAtLeast(0))
 
         val pieces = ArrayList<FloatArray>(chunks.size)
         for (chunk in chunks) {

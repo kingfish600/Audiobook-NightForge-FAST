@@ -8,13 +8,28 @@ import java.nio.ByteBuffer
 import java.nio.LongBuffer
 
 /**
+ * One OOV model request: a word plus the neighbouring letters, `#` when the
+ * word starts/ends a phrase (they matter for French liaison and Spanish
+ * softening).
+ */
+internal data class OovItem(val word: String, val before: Char = '#', val after: Char = '#')
+
+/**
  * Out-of-vocabulary fallback: phonemes for a word the lexicon does not know.
  * Kept behind an interface so the pure pipeline can be unit-tested without
  * ONNX Runtime.
  */
 internal interface OovModel {
-    /** Phonemes for [word] (punctuation around it preserved), or null when nothing was readable. */
-    fun phonemize(word: String): String?
+    /**
+     * Phonemes for [word] (punctuation around it preserved), or null when
+     * nothing was readable. [language] is a Paradee model code (`en-us`, `hi`,
+     * `fr`, `es`).
+     */
+    fun phonemize(word: String, language: String = "en-us", before: Char = '#', after: Char = '#'): String?
+
+    /** Batch form of [phonemize]; the default implementation just loops. */
+    fun phonemizeBatch(items: List<OovItem>, language: String = "en-us"): List<String?> =
+        items.map { phonemize(it.word, language, it.before, it.after) }
 }
 
 /** CTC greedy decoding shared by the ONNX model and its tests. */
@@ -51,10 +66,8 @@ internal class ParadeeOovModel(
 
     private val index: Map<String, Int> = ins.withIndex().associate { (i, c) -> c to i }
     private val unk: Int = index.getValue("<unk>")
-    private val langToken: Int = index.getValue("<en-us>")
     private val s1: Int = index.getValue("<s1>")
     private val s2: Int = index.getValue("<s2>")
-    private val hash: Int = index["#"] ?: unk
 
     @Volatile
     private var session: OrtSession? = null
@@ -63,7 +76,7 @@ internal class ParadeeOovModel(
         session ?: sessionProvider().also { session = it }
     }
 
-    override fun phonemize(word: String): String? {
+    override fun phonemize(word: String, language: String, before: Char, after: Char): String? {
         val out = mutableListOf<String>()
         for (piece in word.split(WHITESPACE)) {
             if (piece.isEmpty()) continue
@@ -73,21 +86,25 @@ internal class ParadeeOovModel(
             while (end > start && isEdge(piece[end - 1])) end--
             val core = piece.substring(start, end)
             if (core.none { it.isLetterOrDigit() }) continue
-            val said = model(listOf(core)).firstOrNull().orEmpty()
+            val said = model(listOf(OovItem(core, before, after)), language).firstOrNull().orEmpty()
             out.add(piece.substring(0, start) + said + piece.substring(end))
         }
         return if (out.isEmpty()) null else out.joinToString(" ")
     }
 
-    /** Runs the model on a batch of words; context letters are "#" like Paradee's English fallback. */
-    private fun model(words: List<String>): List<String> {
-        if (words.isEmpty()) return emptyList()
-        val rows = words.map { word ->
-            val chars = word.lowercase().take(MAX_WORD).map { index[it.toString()] ?: unk }
+    override fun phonemizeBatch(items: List<OovItem>, language: String): List<String?> =
+        model(items, language)
+
+    /** Runs the model on a batch of words with the language token and context letters. */
+    private fun model(items: List<OovItem>, language: String): List<String> {
+        if (items.isEmpty()) return emptyList()
+        val langToken = index["<$language>"] ?: index.getValue("<en-us>")
+        val rows = items.map { item ->
+            val chars = item.word.lowercase().take(MAX_WORD).map { index[it.toString()] ?: unk }
             buildList {
-                add(langToken); add(hash); add(s1)
+                add(langToken); add(index[item.before.toString()] ?: unk); add(s1)
                 addAll(chars)
-                add(s2); add(hash)
+                add(s2); add(index[item.after.toString()] ?: unk)
             }
         }
         val t = rows.maxOf { it.size }

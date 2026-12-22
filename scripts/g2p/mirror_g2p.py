@@ -870,20 +870,21 @@ class OovModel:
         self.ins, self.outs = ins, outs
         self.index = {c: i for i, c in enumerate(ins)}
         self.unk = self.index['<unk>']
-        self.lang = self.index['<en-us>']
         self.s1, self.s2 = self.index['<s1>'], self.index['<s2>']
-        self.hash = self.index.get('#', self.unk)
         so = ort.SessionOptions()
         so.intra_op_num_threads = 1
         self.session = ort.InferenceSession(onnx_path, so, providers=['CPUExecutionProvider'])
 
-    def _model(self, words):
-        if not words:
+    def _model(self, items, language='en-us'):
+        """items: (word, letter before, letter after)."""
+        if not items:
             return []
+        lang_token = self.index.get(f'<{language}>', self.index['<en-us>'])
         rows = []
-        for w in words:
+        for w, before, after in items:
             chars = [self.index.get(c, self.unk) for c in w.lower()[:self.MAX_WORD]]
-            rows.append([self.lang, self.hash, self.s1] + chars + [self.s2, self.hash])
+            rows.append([lang_token, self.index.get(before, self.unk), self.s1] + chars
+                        + [self.s2, self.index.get(after, self.unk)])
         t = max(len(r) for r in rows)
         chars = np.zeros((len(rows), t), dtype=np.int64)
         pad = np.ones((len(rows), t), dtype=bool)
@@ -906,7 +907,7 @@ class OovModel:
     def _is_edge(c):
         return c.isspace() or (not c.isalnum() and c != "'")
 
-    def phonemize(self, word):
+    def phonemize(self, word, language='en-us', before='#', after='#'):
         out = []
         for piece in word.split():
             start, end = 0, len(piece)
@@ -917,9 +918,12 @@ class OovModel:
             core = piece[start:end]
             if not any(c.isalnum() for c in core):
                 continue
-            said = (self._model([core]) or [''])[0]
+            said = (self._model([(core, before, after)], language) or [''])[0]
             out.append(piece[:start] + said + piece[end:])
         return ' '.join(out) if out else None
+
+    def phonemize_batch(self, items, language='en-us'):
+        return self._model(items, language)
 
 
 # ---------------------------------------------------------------------------
@@ -1199,3 +1203,249 @@ def make_g2p(assets_dir, onnx_path=None, with_oov=True):
         ins, outs = load_oov_vocab(f'{assets_dir}/oov.json')
         oov = OovModel(ins, outs, onnx_path or f'{assets_dir}/g2p.onnx')
     return EnglishG2P(lexicon, Tokenizer(), oov)
+
+
+# ---------------------------------------------------------------------------
+# ParadeeG2P.kt (multilingual: Hindi, French, Spanish)
+# ---------------------------------------------------------------------------
+PERCENT_WORDS = {'hi': 'प्रतिशत', 'fr': 'pour cent', 'es': 'por ciento'}
+DEVANAGARI_DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
+MULTI_ZERO_WIDTH = '\u200b\u200c\u200d\ufeff'
+
+
+class MultiLexicon:
+    def __init__(self, words, context, numbers):
+        self.words, self.context, self.numbers = words, context, numbers
+
+
+def _is_edge_multi(c):
+    """Paradee's _is_edge: Unicode category P/S/Z, or a zero-width character."""
+    return unicodedata.category(c)[0] in 'PSZ' or c in MULTI_ZERO_WIDTH
+
+
+class ParadeeG2P:
+    """Mirror of ParadeeG2P.kt (a port of paradee/g2p.py for hi/fr/es)."""
+
+    def __init__(self, oov, lexicons):
+        self.oov, self.lexicons = oov, lexicons
+
+    def phonemize(self, text, language):
+        lang = language
+        t = text.translate(DEVANAGARI_DIGITS)
+        t = t.replace('«', '“').replace('»', '”')
+        t = re.sub(f'[{MULTI_ZERO_WIDTH}]', '', t)
+        t = re.sub(r'([।॥])(?=\S)', r'\1 ', t)
+        if lang == 'fr':
+            t = re.sub(r'(?<=\d)[\u00a0\u202f ](?=\d{3}\b)', '', t)
+        t = re.sub(r'(\d)\s?%', lambda m: m.group(1) + ' ' + PERCENT_WORDS.get(lang, 'percent'), t)
+
+        raw_pieces = t.split()
+        pieces = [self._piece(r) for r in raw_pieces]
+        contexts = self._contexts(pieces)
+
+        plans, jobs = [], []
+        for raw, piece, ctx in zip(raw_pieces, pieces, contexts):
+            core = piece[0]
+            if core is None:
+                plans.append((raw, None, ''))
+                continue
+            i = raw.find(core)
+            parts = []
+            for p in re.findall(r'\d+|[^\d]+', core):
+                if p.isdigit():
+                    parts.append((True, p))
+                else:
+                    p2 = p.strip('-.,/:')
+                    if any(c.isalnum() for c in p2):
+                        parts.append((False, p2))
+            ids = []
+            for is_num, p in parts:
+                first, last = p == parts[0][1], p == parts[-1][1]
+                if is_num:
+                    if len(p) < 10:
+                        ids.append(('text', self.number(int(p), lang, ctx[0] if first else '#')))
+                    else:
+                        ids.append(('text', ' '.join(self.number(int(d), lang) for d in p)))
+                else:
+                    jobs.append((p, ctx[0] if first else '#', ctx[1] if last else '#'))
+                    ids.append(('job', len(jobs) - 1))
+            plans.append((raw[:i], ids, raw[i + len(core):]))
+
+        resolved = self._resolve_words(lang, jobs)
+        out = []
+        for lead, ids, trail in plans:
+            if ids is None:
+                out.append(lead)
+            else:
+                out.append(lead + ' '.join(
+                    x if kind == 'text' else (resolved[x] or '') for kind, x in ids) + trail)
+        return ' '.join(out).replace('-', '')
+
+    @staticmethod
+    def _piece(raw):
+        start, end = 0, len(raw)
+        while start < end and _is_edge_multi(raw[start]):
+            start += 1
+        while end > start and _is_edge_multi(raw[end - 1]):
+            end -= 1
+        core = raw[start:end]
+        if not core or not any(c.isalnum() for c in core):
+            return (None, True, True)
+        return (core, start > 0, end < len(raw))
+
+    @staticmethod
+    def _contexts(pieces):
+        out = []
+        for i, p in enumerate(pieces):
+            if p[0] is None:
+                out.append(None)
+                continue
+            if i == 0 or p[1] or pieces[i - 1][0] is None or pieces[i - 1][2]:
+                before = '#'
+            else:
+                before = pieces[i - 1][0][-1].lower()[:1]
+            if i == len(pieces) - 1 or p[2] or pieces[i + 1][0] is None or pieces[i + 1][1]:
+                after = '#'
+            else:
+                after = pieces[i + 1][0][0].lower()[:1]
+            out.append((before, after))
+        return out
+
+    def _resolve_words(self, lang, items):
+        lex = self.lexicons.get(lang)
+        if lex is None:
+            return [None] * len(items)
+        out = []
+        for w, a, b in items:
+            c = lex.context.get((w, a, b))
+            out.append(c if c else lex.words.get(w))
+        todo = [i for i, p in enumerate(out) if p is None]
+        if todo:
+            for i, p in zip(todo, self.oov.phonemize_batch([items[j] for j in todo], lang)):
+                out[i] = p
+        return out
+
+    # ---- numbers ---------------------------------------------------------
+    def number(self, n, lang, before='#'):
+        table = self.lexicons[lang].numbers if lang in self.lexicons else {}
+        if lang == 'hi':
+            parts = self._hi_num(n, table)
+        elif lang == 'fr':
+            parts = self._fr_num(n, table)
+        elif lang == 'es':
+            parts = self._es_num(n, table)
+        else:
+            parts = [str(n)]
+        if lang == 'es':
+            soft = []
+            for k, p in enumerate(parts):
+                soft.append(self._soften(p, before if k == 0 else (soft[-1][-1] if soft[-1] else '#')))
+            parts = soft
+        return ' '.join(parts)
+
+    def _hi_num(self, n, t):
+        if n < 100:
+            return [t.get(str(n), '')]
+        out = []
+        for div, name in [(10 ** 7, 'crore'), (10 ** 5, 'lakh'), (1000, 'thousand')]:
+            if n >= div:
+                out += self._hi_num(n // div, t) + [t.get(name, '')]
+                n %= div
+        if n >= 100:
+            out.append(t.get(str(n // 100 * 100), ''))
+            n %= 100
+        if n:
+            out.append(t.get(str(n), ''))
+        return out
+
+    def _fr_num(self, n, t, top=True):
+        out = []
+        for div, one, many in [(10 ** 9, 'milliard', 'milliards'), (10 ** 6, 'million', 'millions')]:
+            if n >= div:
+                q = n // div
+                out += (['œ̃'] if q == 1 else self._fr_num(q, t, False)) + [t.get(one if q == 1 else many, '')]
+                n %= div
+        if n >= 1000:
+            q = n // 1000
+            if q != 1:
+                out += self._fr_num(q, t, False)
+            out.append(t.get('thousand', ''))
+            n %= 1000
+        if n >= 100:
+            out.append(t.get(str(n // 100 * 100), ''))
+            n %= 100
+        if n or not out:
+            out.append(t.get(str(n), ''))
+        if top:
+            out = [self._unstress(x) for x in out[:-1]] + out[-1:]
+        return out
+
+    def _es_num(self, n, t):
+        out = []
+        if n >= 10 ** 6:
+            q = n // 10 ** 6
+            if q == 1:
+                out.append(t.get('millón', ''))
+            else:
+                out += self._es_num(q, t) + [t.get('millones', '')]
+            n %= 10 ** 6
+        if n >= 1000:
+            q = n // 1000
+            if q == 1:
+                out.append(t.get('thousand', ''))
+            else:
+                p = self._es_num(q, t)
+                if q % 10 == 1 and q % 100 != 11 and p[-1].endswith('o'):
+                    p[-1] = p[-1][:-1]
+                out += p + [t.get('thousand', '')]
+            n %= 1000
+        if n >= 100:
+            h = n // 100 * 100
+            n %= 100
+            out.append(t.get('100+' if h == 100 and n else str(h), ''))
+        if n or not out:
+            out.append(t.get(str(n), ''))
+        return out
+
+    @staticmethod
+    def _soften(p, before):
+        i = 0
+        while i < len(p) and p[i] in 'ˈˌ':
+            i += 1
+        if i >= len(p):
+            return p
+        c = p[i]
+        soft = {'b': 'β', 'd': 'ð', 'ɡ': 'ɣ'}.get(c)
+        if soft is None or before in '#nmɲŋ' or (c == 'd' and before == 'l'):
+            return p
+        return p[:i] + soft + p[i + 1:]
+
+    @staticmethod
+    def _unstress(s):
+        return s.replace('ˈ', '').replace('ˌ', '')
+
+
+def load_multilingual(path):
+    words, context, numbers = {}, {}, {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.rstrip('\n')
+            if not line:
+                continue
+            parts = line.split('\t')
+            if parts[0] == 'w':
+                words.setdefault(parts[1], {})[parts[2]] = parts[3]
+            elif parts[0] == 'c':
+                context.setdefault(parts[1], {})[(parts[2], parts[3], parts[4])] = parts[5]
+            elif parts[0] == 'n':
+                numbers.setdefault(parts[1], {})[parts[2]] = parts[3]
+    return {lang: MultiLexicon(words.get(lang, {}), context.get(lang, {}), numbers.get(lang, {}))
+            for lang in set(words) | set(context) | set(numbers)}
+
+
+def make_multilingual_g2p(assets_dir, onnx_path=None, with_oov=True):
+    oov = None
+    if with_oov:
+        ins, outs = load_oov_vocab(f'{assets_dir}/oov.json')
+        oov = OovModel(ins, outs, onnx_path or f'{assets_dir}/g2p.onnx')
+    return ParadeeG2P(oov, load_multilingual(f'{assets_dir}/multilingual.tsv'))

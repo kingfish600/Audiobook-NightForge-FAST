@@ -34,7 +34,9 @@ class EngineProbeActivity : Activity() {
         }
         setContentView(ScrollView(this).apply { addView(view) })
 
-        val text = intent.getStringExtra("text") ?: DEFAULT_TEXT
+        val text = intent.getStringExtra("text")
+            ?: SAMPLES[intent.getStringExtra("lang") ?: "en"]
+            ?: DEFAULT_TEXT
         val speed = intent.getFloatExtra("speed", 1.0f)
         val mode = intent.getStringExtra("mode") ?: "wav"
         val threads = intent.getIntExtra("threads", 2)
@@ -119,9 +121,20 @@ class EngineProbeActivity : Activity() {
 
     private companion object {
         const val TAG = "EngineProbe"
-        const val DEFAULT_TEXT =
-            "It was a bright cold day in April, and the clocks were striking thirteen. " +
+
+        /** One short passage per supported language, for `--es lang <code>`. */
+        val SAMPLES = mapOf(
+            "en" to ("It was a bright cold day in April, and the clocks were striking thirteen. " +
                 "The audiobook engine should read this passage clearly, at a comfortable pace, " +
-                "with the stress on the right syllables and no missing words."
+                "with the stress on the right syllables and no missing words."),
+            "hi" to ("यह एक छोटा परीक्षण है। इस वाक्य को साफ़ और धीरे-धीरे पढ़ा जाना चाहिए। " +
+                "संख्या 42 और 1000 भी बोली जानी चाहिए।"),
+            "fr" to ("Ceci est un petit test. L'engine doit lire cette phrase clairement, " +
+                "avec la bonne prononciation et sans mots manquants. Le nombre 42 est important."),
+            "es" to ("Esta es una prueba pequeña. El motor debe leer esta frase con claridad, " +
+                "con la pronunciación correcta y sin palabras perdidas. El número 42 es importante."),
+        )
+
+        val DEFAULT_TEXT: String get() = SAMPLES.getValue("en")
     }
 }

@@ -43,7 +43,7 @@ fun SettingsScreen() {
                 Text("Engine", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Paradee-8M-v1.3 - four English voices (af_heart, bf_isabella, am_puck, bm_fable), 24 kHz, bundled with the app (no download)",
+                    "Paradee-8M-v1.3 - 8 voices in English, Hindi, French and Spanish, 24 kHz, bundled with the app (no download)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

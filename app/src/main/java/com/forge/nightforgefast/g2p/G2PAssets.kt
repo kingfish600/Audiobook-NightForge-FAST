@@ -17,6 +17,8 @@ import kotlinx.serialization.json.jsonPrimitive
  *   `scripts/g2p/build_assets.py`). Plain text, not gzipped: the Android asset
  *   merger silently decompresses `.gz` assets;
  * - `oov.json`: the OOV model's input/output vocabularies;
+ * - `multilingual.tsv`: Paradee's Hindi/French/Spanish word lists, context
+ *   entries and number tables;
  * - `g2p.onnx`: the Paradee OOV G2P model.
  */
 internal class G2PAssets(private val context: Context) {
@@ -50,6 +52,31 @@ internal class G2PAssets(private val context: Context) {
         val ins = root.getValue("in").jsonArray.map { it.jsonPrimitive.content }
         val outs = root.getValue("out").jsonArray.map { it.jsonPrimitive.content }
         return ins to outs
+    }
+
+    /** Hindi/French/Spanish lexicons and number tables, keyed by Paradee model code. */
+    fun loadMultilingual(): Map<String, MultilingualLexicon> {
+        val words = mutableMapOf<String, MutableMap<String, String>>()
+        val context = mutableMapOf<String, MutableMap<String, String>>()
+        val numbers = mutableMapOf<String, MutableMap<String, String>>()
+        openText("g2p/multilingual.tsv").useLines { lines ->
+            for (line in lines) {
+                if (line.isEmpty()) continue
+                val parts = line.split('\t')
+                when (parts[0]) {
+                    "w" -> words.getOrPut(parts[1]) { HashMap() }[parts[2]] = parts[3]
+                    "c" -> context.getOrPut(parts[1]) { HashMap() }["${parts[2]}\t${parts[3]}\t${parts[4]}"] = parts[5]
+                    "n" -> numbers.getOrPut(parts[1]) { HashMap() }[parts[2]] = parts[3]
+                }
+            }
+        }
+        return (words.keys + context.keys + numbers.keys).associateWith { lang ->
+            MultilingualLexicon(
+                words = words[lang] ?: emptyMap(),
+                context = context[lang] ?: emptyMap(),
+                numbers = numbers[lang] ?: emptyMap(),
+            )
+        }
     }
 
     fun openOnnx(): java.io.InputStream = context.assets.open("g2p/g2p.onnx")

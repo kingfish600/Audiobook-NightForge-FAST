@@ -30,3 +30,14 @@ sherpa-onnx) is used.
 
 5. Project Gutenberg text used by the validation corpus (scripts/g2p/corpus.txt)
    is public domain ("Pride and Prejudice", Jane Austen, 1813).
+
+6. Validation corpora (scripts/g2p/corpus*.txt):
+   - corpus.txt: "Pride and Prejudice", Jane Austen, 1813 -- Project Gutenberg
+     eBook #1342, public domain.
+   - corpus_fr.txt: "Le tour du monde en quatre-vingts jours", Jules Verne,
+     1872 -- Project Gutenberg eBook #800, public domain.
+   - corpus_es.txt: "Don Quijote de la Mancha", Miguel de Cervantes, 1605 --
+     Project Gutenberg eBook #2000, public domain.
+   - corpus_hi.txt: Hindi Wikipedia article extracts (CC BY-SA 4.0,
+     https://hi.wikipedia.org) -- used only as validation input, never shipped
+     in the app.

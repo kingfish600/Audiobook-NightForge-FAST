@@ -22,6 +22,17 @@ the same ``grow_dictionary`` rule misaki uses, which keeps the asset small.
 The OOV model's vocabulary is dumped to oov.json and g2p.onnx is copied
 verbatim, so the app needs no Python at runtime.
 
+The non-English lexicons and number tables of the same Paradee data file go to
+multilingual.tsv, four/six columns per line:
+
+    w\t<lang>\t<word>\t<phonemes>
+    c\t<lang>\t<word>\t<letter before>\t<letter after>\t<phonemes>
+    n\t<lang>\t<number key>\t<phonemes>
+
+lang is Paradee's model code (hi, fr, es). Context entries implement liaison
+(fr) and similar sandhi, and the number tables feed the per-language number
+readers.
+
 Usage:
     /tmp/g2pvenv/bin/python scripts/g2p/build_assets.py \
         --misaki-data /tmp/g2pvenv/lib/python3.12/site-packages/misaki/data \
@@ -96,12 +107,29 @@ def main():
     with open(oov_path, 'w', encoding='utf-8') as f:
         json.dump(oov, f, ensure_ascii=False, separators=(',', ':'))
 
+    ml_lines = []
+    for lang in ('hi', 'fr', 'es'):
+        lex = paradee['lexicon'][lang]
+        for word, ps in lex['w'].items():
+            ml_lines.append(f'w\t{lang}\t{word}\t{ps}')
+        for key, ps in lex['c'].items():
+            word, before, after = key.split('\t')
+            assert len(before) == 1 and len(after) == 1, key
+            ml_lines.append(f'c\t{lang}\t{word}\t{before}\t{after}\t{ps}')
+        for key, ps in paradee['numbers'][lang].items():
+            ml_lines.append(f'n\t{lang}\t{key}\t{ps}')
+    ml_lines.sort()
+    ml_path = os.path.join(args.out, 'multilingual.tsv')
+    with open(ml_path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(ml_lines) + '\n')
+
     onnx_dst = os.path.join(args.out, 'g2p.onnx')
     shutil.copyfile(os.path.join(args.paradee, 'paradee', 'data', 'g2p.onnx'), onnx_dst)
 
     print(f'lexicon entries: {len(lines)} (gold {len(gold)}, silver {len(silver)}, '
           f'paradee kept {kept} / dropped {dropped})')
-    for p in (lex_path, oov_path, onnx_dst):
+    print(f'multilingual entries: {len(ml_lines)}')
+    for p in (lex_path, oov_path, ml_path, onnx_dst):
         print(f'{p}: {os.path.getsize(p):,} bytes')
 
 

@@ -33,22 +33,25 @@ data/model             Book (voice name, speed), Chapter, ChapterStatus
 data/parser            EpubParser / TxtParser / PdfParser -> ParsedBook(title, chapters)
                        PdfParser.sanitize() strips PDF font-map garbage BEFORE TTS
 data/LibraryRepository import (content-sniffed format), persistence, delete tombstone
-g2p/                   English G2P, misaki-compatible:
-                       Phonemizer          the interface the TTS engine depends on
-                       MisakiG2P           Context entry point; lazy load, one OOV session
-                       EnglishG2P          tokenize -> lookup -> fallback pipeline
+g2p/                   text -> Paradee phonemes, four languages:
+                       Phonemizer          interface the TTS engine depends on
+                       SpeechLanguage      ENGLISH (default), HINDI, FRENCH, SPANISH
+                       MisakiG2P           entry point; lazy load, one shared OOV session
+                       EnglishG2P          misaki pipeline (tokenize -> lookup -> fallback)
+                       ParadeeG2P          hi/fr/es pipeline ported from paradee/g2p.py
                        MisakiLexicon       gold + silver + Paradee word lists
                        MjTokenizer/MjToken misaki-style tokenization
-                       Numbers             number/currency/ordinal expansion
-                       OovG2P              Paradee g2p.onnx (CTC) for unknown words
+                       Numbers             number/currency/ordinal expansion (all languages)
+                       OovG2P              Paradee g2p.onnx (CTC), per-language token
                        PhonemeSet          stress/feature helpers
                        G2PAssets           assets/g2p/* loading
 tts/                   SpeechEngine         interface (sampleRate/load/synthesize/release)
                        ParadeeEngine        ORT session, asset copy + sha256 cache,
-                                            optional `voice` input, synchronized inference
+                                            optional `voice` input, synchronized inference;
+                                            picks the G2P language from the voice
                        PhonemeIds           vocab encoding, 510-phoneme cap
                        TextChunker          word-boundary splitting
-                       ParadeeVoices        the four English voices (model indices)
+                       ParadeeVoices        the eight voices and their languages
 conversion/            ConversionController StateFlow<ConversionState>
                        ConversionWorker     foreground WorkManager job; promotes its
                                             thread to URGENT_AUDIO; holds wake locks
@@ -66,7 +69,8 @@ probe/EngineProbeActivity  adb-only developer probe (synthesis + audio pipeline)
 ```
 assets/paradee/paradee_int8.onnx   Paradee-8M-v1.3, int8 (8.5 MB)
 assets/paradee/config.json         phoneme vocab, sample rate, voice order
-assets/g2p/lexicon.tsv.gz          misaki US gold+silver + Paradee English words
+assets/g2p/lexicon.tsv             misaki US gold+silver + Paradee English words
+assets/g2p/multilingual.tsv        Paradee hi/fr/es lexicons, context entries, numbers
 assets/g2p/oov.json                OOV G2P model vocabularies
 assets/g2p/g2p.onnx               Paradee OOV G2P (0.9 MB)
 ```

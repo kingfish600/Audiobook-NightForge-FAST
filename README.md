@@ -9,13 +9,13 @@ from Kokoro-82M.
 - **Fast.** The int8 ONNX graph is 8.5 MB and runs ~60× faster than real time on one CPU
   thread (desktop reference). Measured on the low-power Onn test tablet: **13.6× realtime**
   at 2 threads (RTF 0.073), so a 10-hour audiobook is under an hour of rendering.
-- **Small.** One bundled model, four English voices, no downloads, no model manager.
+- **Small.** One bundled model, eight voices in four languages, no downloads, no model manager.
 - **Offline by construction.** The app has no `INTERNET` permission at all.
 
 ## How it works
 
 1. **Import** an EPUB, TXT or PDF (system file picker; PDFs must be born-digital text).
-2. Pick one of the **four English voices** and a **speed**.
+2. Pick a **language** (English is the default), one of its **voices**, and a **speed**.
 3. Hit **Render**. A WorkManager job walks the book chapter by chapter:
    - text → sentences → chunks,
    - chunks → **phonemes** with the Kotlin misaki-compatible G2P
@@ -31,7 +31,7 @@ from Kokoro-82M.
 | sherpa-onnx JNI (vendored `.so`) | ONNX Runtime Android + Kotlin engine (`tts/`) |
 | Kokoro-82M multi-lang bundle, downloadable catalog | Paradee-8M-v1.3 int8, bundled in the APK |
 | espeak-ng front end inside sherpa | pure-Kotlin misaki-compatible G2P (`g2p/`) |
-| 53 voices via `voices.bin` | 4 English voices via the model's `voice` input |
+| 53 voices via `voices.bin` | 8 voices (English, Hindi, French, Spanish) via the model's `voice` input |
 
 ## Building
 
@@ -60,9 +60,13 @@ spot on both devices; more threads only add contention.
 
 ## Limitations of the alpha
 
-- **English only.** The model also carries Hindi, French and Spanish voices, but the app
-  ships only the English G2P, so only the four English voices are offered.
-- The UK voices (`bf_isabella`, `bm_fable`) currently use the US English lexicon.
+- Four languages: English (default), Hindi, French and Spanish. The G2P matches the
+  reference Paradee G2P exactly on the validation corpora for hi/fr/es, and misaki for
+  English at 99.6% exact in-lexicon.
+- The two UK English voices (`bf_isabella`, `bm_fable`) currently use the US English
+  lexicon; British English G2P is not wired yet.
+- The app's own interface text is English only - the language picker selects the
+  **reading** language of the audiobook.
 - PDFs must contain real text, not scans.
 - Paradee is a distilled 8M model: it is fast and clear, but less expressive than its
   82M teacher.

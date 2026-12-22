@@ -36,7 +36,8 @@ class AppContainer(private val context: Context) : ContainerApi {
         val loadError = engine.load(settings.numThreads.value)
         if (loadError != null) return@withContext loadError
 
-        val audio = engine.synthesize(PREVIEW_TEXT, book.speed, com.forge.nightforgefast.tts.ParadeeVoices.index(book.voice))
+        val voice = com.forge.nightforgefast.tts.ParadeeVoices.byName(book.voice)
+        val audio = engine.synthesize(previewText(voice.language), book.speed, voice.index)
             ?: return@withContext "Synthesis failed - engine not loaded."
         if (audio.isEmpty()) return@withContext "Synthesis produced no audio."
 
@@ -46,8 +47,16 @@ class AppContainer(private val context: Context) : ContainerApi {
         null
     }
 
-    companion object {
-        const val PREVIEW_TEXT =
-            "This is how your audiobook will sound, read by Paradee at the current speed."
-    }
+    /** Preview sentence in the language of the selected voice. */
+    private fun previewText(language: com.forge.nightforgefast.g2p.SpeechLanguage): String =
+        when (language) {
+            com.forge.nightforgefast.g2p.SpeechLanguage.ENGLISH ->
+                "This is how your audiobook will sound, read by Paradee at the current speed."
+            com.forge.nightforgefast.g2p.SpeechLanguage.HINDI ->
+                "आपकी ऑडियोबुक इस तरह सुनाई देगी।"
+            com.forge.nightforgefast.g2p.SpeechLanguage.FRENCH ->
+                "Voici comment votre livre audio sera lu."
+            com.forge.nightforgefast.g2p.SpeechLanguage.SPANISH ->
+                "Así sonará su audiolibro."
+        }
 }

@@ -22,7 +22,7 @@ class PipelineTest {
     private val g2p = EnglishG2P(lexicon, MjTokenizer(), oov = null)
 
     private class FakeOov(val phonemes: String) : OovModel {
-        override fun phonemize(word: String): String = phonemes
+        override fun phonemize(word: String, language: String, before: Char, after: Char): String = phonemes
     }
 
     @Test

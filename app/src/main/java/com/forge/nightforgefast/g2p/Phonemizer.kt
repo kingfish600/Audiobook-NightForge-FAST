@@ -10,8 +10,8 @@ package com.forge.nightforgefast.g2p
  */
 interface Phonemizer {
     /**
-     * Phonemes for [text]. Characters outside the model vocabulary may be
-     * dropped; an empty string means nothing speakable was found.
+     * Phonemes for [text] in [language]. Characters outside the model vocabulary
+     * may be dropped; an empty string means nothing speakable was found.
      */
-    fun phonemize(text: String): String
+    fun phonemize(text: String, language: SpeechLanguage = SpeechLanguage.ENGLISH): String
 }
