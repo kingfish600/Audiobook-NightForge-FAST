@@ -41,18 +41,22 @@ See [BUILDING.md](BUILDING.md). Short version:
 gradle :app:assembleDebug     # needs JDK 17 + Android SDK 36
 ```
 
-## Measured speed (Onn 100110027 tablet, Android 14, arm64)
+## Measured speed
 
-| Threads | RTF (warm) | × realtime |
-|---|---|---|
-| 1 | 0.111 | 9.0× |
-| **2** | **0.073** | **13.6×** |
-| 4 | 0.081 | 12.4× |
+Warm RTF (synthesis seconds per second of audio) on the two test devices:
 
-RTF = synthesis seconds per second of audio. The full render pipeline (G2P +
-inference + AAC encoding + file I/O) measured RTF ≈ 0.15 per 280-character
-chunk on the same tablet. More threads help on flagship phones; on this tablet
-two is the sweet spot.
+| Device | Threads | RTF | × realtime |
+|---|---|---|---|
+| Onn 100110027 tablet (Android 14) | 1 | 0.111 | 9.0× |
+| Onn 100110027 tablet | **2** | **0.073** | **13.6×** |
+| Onn 100110027 tablet | 4 | 0.081 | 12.4× |
+| NX789J phone (Snapdragon 8 Elite, Android 16) | **2** | **0.017** | **59×** |
+| NX789J phone | 4 | 0.018 | 57× |
+
+End-to-end, a 46-minute, 12-part book rendered on the phone at an on-screen
+RTF of ≈0.05 (~20× realtime) including G2P, AAC encoding and file I/O; the
+exported 12-chapter `.m4b` was verified on device. Two threads is the sweet
+spot on both devices; more threads only add contention.
 
 ## Limitations of the alpha
 

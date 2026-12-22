@@ -61,8 +61,8 @@ fun SettingsScreen() {
                 Spacer(Modifier.height(8.dp))
                 Text("CPU threads: $threads")
                 Text(
-                    "2 threads is fastest on low-power tablets (measured 13.6× realtime vs 12.4× at 4); " +
-                        "flagship phones can use 4–6. More threads past the sweet spot is slower, not faster.",
+                    "2 threads is the sweet spot on both measured devices (13.6× realtime on a low-power " +
+                        "tablet, 59× on a Snapdragon 8 Elite phone); more threads only add contention.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
