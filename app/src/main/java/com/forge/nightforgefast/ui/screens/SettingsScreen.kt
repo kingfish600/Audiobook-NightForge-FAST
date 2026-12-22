@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import com.forge.nightforgefast.ui.components.ForgeChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -55,13 +55,13 @@ fun SettingsScreen() {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     UiLanguage.entries.forEach { entry ->
-                        FilterChip(
+                        ForgeChip(
                             selected = uiLanguage == entry,
                             onClick = {
                                 container.settings.setUiLanguage(entry)
                                 (context as? android.app.Activity)?.recreate()
                             },
-                            label = { Text(if (entry == UiLanguage.SYSTEM) stringResource(R.string.settings_language_system) else entry.nativeName) },
+                            label = if (entry == UiLanguage.SYSTEM) stringResource(R.string.settings_language_system) else entry.nativeName,
                         )
                     }
                 }
@@ -132,34 +132,16 @@ fun SettingsScreen() {
                 Spacer(Modifier.height(6.dp))
                 val forgeScreen by container.settings.forgeScreen.collectAsState()
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.FilterChip(
+                    ForgeChip(
                         selected = forgeScreen == "off",
                         onClick = { container.settings.setForgeScreen("off") },
-                        label = { Text(stringResource(R.string.settings_forge_screen_off)) },
-                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            labelColor = if (forgeScreen == "off") MaterialTheme.colorScheme.onSurfaceVariant
-                                         else MaterialTheme.colorScheme.onSurface,
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp, MaterialTheme.colorScheme.outline.copy(alpha = if (forgeScreen == "off") 1f else 0.6f),
-                        ),
+                        label = stringResource(R.string.settings_forge_screen_off),
                     )
                     Spacer(Modifier.padding(start = 8.dp))
-                    androidx.compose.material3.FilterChip(
+                    ForgeChip(
                         selected = forgeScreen == "night",
                         onClick = { container.settings.setForgeScreen("night") },
-                        label = { Text(stringResource(R.string.settings_forge_screen_night)) },
-                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                            containerColor = if (forgeScreen == "night") androidx.compose.ui.graphics.Color(0xFF33190A)
-                                             else MaterialTheme.colorScheme.surface,
-                            labelColor = if (forgeScreen == "night") androidx.compose.ui.graphics.Color(0xFFFF5A1F)
-                                         else MaterialTheme.colorScheme.onSurface,
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            2.dp, if (forgeScreen == "night") androidx.compose.ui.graphics.Color(0xFFFF5A1F)
-                                  else MaterialTheme.colorScheme.outline,
-                        ),
+                        label = stringResource(R.string.settings_forge_screen_night),
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -177,52 +159,22 @@ fun SettingsScreen() {
                 Text(stringResource(R.string.settings_audio_format_title), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.FilterChip(
+                    ForgeChip(
                         selected = codec == "opus",
                         onClick = { container.settings.setCodec("opus") },
-                        label = { Text(stringResource(R.string.settings_codec_opus)) },
-                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                            containerColor = if (codec == "opus") androidx.compose.ui.graphics.Color(0xFF33190A)
-                                             else MaterialTheme.colorScheme.surface,
-                            labelColor = if (codec == "opus") androidx.compose.ui.graphics.Color(0xFFFFB59B)
-                                         else MaterialTheme.colorScheme.onSurface,
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp, if (codec == "opus") androidx.compose.ui.graphics.Color(0xFFFF5A1F)
-                                  else MaterialTheme.colorScheme.outline,
-                        ),
+                        label = stringResource(R.string.settings_codec_opus),
                     )
                     Spacer(Modifier.padding(start = 8.dp))
-                    androidx.compose.material3.FilterChip(
+                    ForgeChip(
                         selected = codec == "aac",
                         onClick = { container.settings.setCodec("aac") },
-                        label = { Text(stringResource(R.string.settings_codec_aac)) },
-                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                            containerColor = if (codec == "aac") androidx.compose.ui.graphics.Color(0xFF33190A)
-                                             else MaterialTheme.colorScheme.surface,
-                            labelColor = if (codec == "aac") androidx.compose.ui.graphics.Color(0xFFFFB59B)
-                                         else MaterialTheme.colorScheme.onSurface,
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp, if (codec == "aac") androidx.compose.ui.graphics.Color(0xFFFF5A1F)
-                                  else MaterialTheme.colorScheme.outline,
-                        ),
+                        label = stringResource(R.string.settings_codec_aac),
                     )
                     Spacer(Modifier.padding(start = 8.dp))
-                    androidx.compose.material3.FilterChip(
+                    ForgeChip(
                         selected = codec == "wav",
                         onClick = { container.settings.setCodec("wav") },
-                        label = { Text(stringResource(R.string.settings_codec_wav)) },
-                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                            containerColor = if (codec == "wav") androidx.compose.ui.graphics.Color(0xFF33190A)
-                                             else MaterialTheme.colorScheme.surface,
-                            labelColor = if (codec == "wav") androidx.compose.ui.graphics.Color(0xFFFFB59B)
-                                         else MaterialTheme.colorScheme.onSurface,
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp, if (codec == "wav") androidx.compose.ui.graphics.Color(0xFFFF5A1F)
-                                  else MaterialTheme.colorScheme.outline,
-                        ),
+                        label = stringResource(R.string.settings_codec_wav),
                     )
                 }
                 Text(

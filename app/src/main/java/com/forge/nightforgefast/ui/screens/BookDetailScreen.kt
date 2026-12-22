@@ -25,7 +25,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import com.forge.nightforgefast.ui.components.ForgeChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -131,7 +131,7 @@ fun BookDetailScreen(bookId: String?) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         com.forge.nightforgefast.g2p.SpeechLanguage.entries.forEach { lang ->
-                            FilterChip(
+                            ForgeChip(
                                 selected = selectedVoice.language == lang,
                                 onClick = {
                                     voice = com.forge.nightforgefast.tts.ParadeeVoices
@@ -139,7 +139,7 @@ fun BookDetailScreen(bookId: String?) {
                                     book.voice = voice
                                     container.library.save(book)
                                 },
-                                label = { Text(lang.nativeName) },
+                                label = lang.nativeName,
                             )
                         }
                     }
@@ -154,14 +154,14 @@ fun BookDetailScreen(bookId: String?) {
                         com.forge.nightforgefast.tts.ParadeeVoices
                             .forLanguage(selectedVoice.language)
                             .forEach { v ->
-                                FilterChip(
+                                ForgeChip(
                                     selected = voice == v.name,
                                     onClick = {
                                         voice = v.name
                                         book.voice = voice
                                         container.library.save(book)
                                     },
-                                    label = { Text(v.name) },
+                                    label = v.name,
                                 )
                             }
                     }
