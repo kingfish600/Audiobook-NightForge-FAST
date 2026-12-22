@@ -49,7 +49,7 @@ Tablet had the same build earlier; it was disconnected at handoff time.
 | Build | `gradle :app:assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (~57 MB) |
 | Package | `com.forge.nightforgefast`, minSdk 29, target/compile 36 |
 | Signing | Falls back to the shared debug keystore (`ANDROID_USER_HOME/debug.keystore`) when no `keystore.properties`; fine for sideloading, NOT for a store |
-| Devices | Phone `91251291018D` (NX789J, Android 16, Snapdragon 8 Elite) · Tablet `002723161013352` (Onn 100110027, Android 14, low-power). **Screen-lock PIN on both: 1111** |
+| Devices | Phone (NX789J, Android 16, Snapdragon 8 Elite) · Tablet (Onn 100110027, Android 14, low-power). Device serials are kept out of the repo; ask the owner if you need them. |
 
 Nothing is blocking. Good next steps are in §8.
 

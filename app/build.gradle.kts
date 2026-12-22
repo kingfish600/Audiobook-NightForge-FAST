@@ -30,12 +30,13 @@ android {
     val ksProps = Properties().apply {
         val f = rootProject.file("keystore.properties")
         if (f.exists()) f.inputStream().use { load(it) } else {
-            val dbg = File(
-                System.getenv("ANDROID_USER_HOME")
-                    ?: "/home/kingfish600/workspace/tools/gradle-home/android-user",
-                "debug.keystore",
-            )
-            if (dbg.isFile) {
+            // Locate the machine's debug keystore without hardcoding a path:
+            // ANDROID_USER_HOME when set, else the conventional ~/.android.
+            val dbg = listOfNotNull(
+                System.getenv("ANDROID_USER_HOME")?.let { File(it, "debug.keystore") },
+                File(System.getProperty("user.home"), ".android/debug.keystore"),
+            ).firstOrNull { it.isFile }
+            if (dbg != null) {
                 setProperty("storeFile", dbg.absolutePath)
                 setProperty("storePassword", "android")
                 setProperty("keyAlias", "androiddebugkey")

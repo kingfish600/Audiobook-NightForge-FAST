@@ -1,45 +1,50 @@
 # Building NightForge FAST
 
-Android app (Kotlin + Compose). Requirements: JDK 17, Android SDK platform 36 + build-tools 36.
+Android app (Kotlin + Compose). Requirements: **JDK 17** and the **Android SDK**
+(platform 36, build-tools 36).
 
-## This machine
+## Build
 
 ```bash
-export JAVA_HOME=/home/kingfish600/workspace/tools/jdk-17.0.20.1+1
-export ANDROID_HOME=/home/kingfish600/workspace/android-sdk
-export ANDROID_USER_HOME=/home/kingfish600/workspace/tools/gradle-home/android-user
-export GRADLE_USER_HOME=/home/kingfish600/workspace/tools/gradle-home
-G=/home/kingfish600/workspace/tools/gradle-8.7/bin/gradle
-
 # debug APK
-$G :app:assembleDebug --no-daemon
+./gradlew :app:assembleDebug
 
 # unit tests
-$G :app:testDebugUnitTest --no-daemon
+./gradlew :app:testDebugUnitTest
 
-# release (R8, signed with the debug keystore when no keystore.properties exists)
-$G :app:assembleRelease --no-daemon
+# release APK (R8-minified)
+./gradlew :app:assembleRelease
 ```
 
 Outputs land in `app/build/outputs/apk/`.
 
-Only one Gradle run at a time: `app/build/` and the shared Gradle home are not
-concurrency-safe.
+If `gradlew` is not executable in your checkout: `chmod +x gradlew`.
 
-## Install on the test tablet
+## Release signing
 
-```bash
-ADB=/home/kingfish600/workspace/tools/sdk/platform-tools/adb
-$ADB -s 002723161013352 install -r app/build/outputs/apk/debug/app-debug.apk
-$ADB -s 002723161013352 shell am start -n com.forge.nightforgefast/.MainActivity
+Release builds are signed from `keystore.properties` in the project root (never
+committed):
+
+```properties
+storeFile=/path/to/release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
 ```
 
-The tablet is an Onn 100110027 (Android 14, arm64-v8a, 2000x1200). If the screen
-locks, the PIN is `1111`. Keep it awake during long renders:
+Without that file the build falls back to the machine's debug keystore, which is
+fine for sideloading but **not** for publishing updates (the key must stay the
+same across releases). One Gradle run at a time: `app/build/` and the Gradle
+home are not concurrency-safe.
+
+## Install on a device
 
 ```bash
-$ADB -s 002723161013352 shell svc power stayon true
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb shell am start -n com.forge.nightforgefast/.MainActivity
 ```
+
+The app targets arm64 devices on Android 10+ (minSdk 29).
 
 ## Layout
 
@@ -50,10 +55,11 @@ app/src/main/java/com/forge/nightforgefast/
   data/         library repository, book model, EPUB/TXT/PDF parsers
   di/           hand-rolled container + settings
   g2p/          text -> misaki-style phonemes (Kotlin port + lexicon assets)
-  playback/     Media3 player controller
+  playback/     Media3 player + live listening (RealtimePlayerController)
   tts/          Paradee ONNX engine (ONNX Runtime Android)
-  ui/           Compose screens, night-forge screen, mini player
+  ui/           Compose screens, language picker, night-forge screen, mini player
+  probe/        adb-only developer probe
 app/src/main/assets/
-  paradee/      Paradee-8M-v1.1 int8 ONNX graph + phoneme vocab
-  g2p/          English lexicon + OOV G2P model
+  paradee/      Paradee-8M-v1.3 int8 ONNX graph + phoneme vocab
+  g2p/          English/Hindi/French/Spanish lexicon data + OOV G2P model
 ```

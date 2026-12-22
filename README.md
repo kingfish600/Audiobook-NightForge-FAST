@@ -14,6 +14,12 @@ from Kokoro-82M.
 - **Four interface languages** besides the reading voices: English, हिन्दी, Français,
   Español (`values-hi/fr/es`), switchable in Settings and followed by TalkBack.
 
+## Download
+
+Grab `NightForge-FAST-v1.1.0.apk` from the [Releases](../../releases) page and
+sideload it (arm64, Android 10+). Nothing is downloaded at runtime - the app has
+no internet permission at all.
+
 ## How it works
 
 1. **Import** an EPUB, TXT or PDF (system file picker; PDFs must be born-digital text).
