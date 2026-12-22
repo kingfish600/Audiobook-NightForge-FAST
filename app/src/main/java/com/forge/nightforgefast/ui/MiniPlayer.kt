@@ -20,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.forge.nightforgefast.R
 import com.forge.nightforgefast.di.LocalAppContainer
 import com.forge.nightforgefast.playback.PlayerController
 
@@ -45,26 +47,31 @@ fun MiniPlayer(ui: PlayerController.PlayerUi) {
                 Column(Modifier.weight(1f)) {
                     Text(ui.bookTitle, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                     Text(
-                        "${ui.chapterTitle} · ${fmtMs(ui.positionMs)} / ${fmtMs(ui.durationMs)}",
+                        stringResource(
+                            R.string.player_chapter_progress,
+                            ui.chapterTitle,
+                            fmtMs(ui.positionMs),
+                            fmtMs(ui.durationMs),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                     )
                 }
                 IconButton(onClick = { container.player.previous() }) {
-                    Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous chapter")
+                    Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.player_previous_chapter))
                 }
                 IconButton(onClick = { container.player.togglePlayPause() }) {
                     Icon(
                         if (ui.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = "Play/pause",
+                        contentDescription = stringResource(R.string.player_play_pause),
                     )
                 }
                 IconButton(onClick = { container.player.next() }) {
-                    Icon(Icons.Filled.SkipNext, contentDescription = "Next chapter")
+                    Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.player_next_chapter))
                 }
                 Icon(
                     Icons.Filled.Close,
-                    contentDescription = "Close player",
+                    contentDescription = stringResource(R.string.player_close),
                     modifier = Modifier
                         .padding(end = 10.dp)
                         .clickable { container.player.dismiss() },

@@ -70,7 +70,7 @@ class ConversionWorker(
                 bookId = book.id,
                 bookTitle = book.title,
                 chapterIndex = -1,
-                chapterTitle = "Starting engine…",
+                chapterTitle = applicationContext.getString(R.string.forge_starting_engine),
                 chaptersDone = book.doneCount,
                 chaptersTotal = book.chapters.size,
             )
@@ -80,13 +80,13 @@ class ConversionWorker(
         if (loadError != null) {
             log("engine load FAILED: $loadError")
             controller.fail(loadError, book.id)
-            postProgress(applicationContext, book.title, 0f, "Failed: $loadError")
+            postProgress(applicationContext, book.title, 0f, applicationContext.getString(R.string.notif_failed, loadError))
             return@withContext Result.failure()
         }
         log("engine loaded, sampleRate=${engine.sampleRate}, voice=af_heart")
 
-        setForeground(createForegroundInfo(book.title, 0f, "Starting…"))
-        postProgress(applicationContext, book.title, 0f, "Preparing…")
+        setForeground(createForegroundInfo(book.title, 0f, applicationContext.getString(R.string.notif_starting)))
+        postProgress(applicationContext, book.title, 0f, applicationContext.getString(R.string.notif_preparing))
 
         // Hold the CPU on through Doze/screen-off — OEM throttling otherwise
         // stretches chunk times by 3-4x and an overnight render stalls.
@@ -143,7 +143,12 @@ class ConversionWorker(
             failed = true
             log("render failed: ${t.message ?: t.javaClass.simpleName}")
             controller.fail(t.message ?: t.javaClass.simpleName, book.id)
-            postProgress(applicationContext, book.title, 0f, "Error: ${t.message ?: t.javaClass.simpleName}")
+            postProgress(
+                applicationContext,
+                book.title,
+                0f,
+                applicationContext.getString(R.string.notif_error, t.message ?: t.javaClass.simpleName),
+            )
         } finally {
             runCatching { if (wakeLock.isHeld) wakeLock.release() }
             runCatching { if (screenLock?.isHeld == true) screenLock.release() }
@@ -243,7 +248,13 @@ class ConversionWorker(
                     postProgress(
                         applicationContext, book.title,
                         fraction = charsDone.toFloat() / charsTotal,
-                        text = "${ch.title} · ${n + 1}/${chunks.size} segments · ETA ~${etaMin}m",
+                        text = applicationContext.getString(
+                            R.string.notif_progress,
+                            ch.title,
+                            n + 1,
+                            chunks.size,
+                            etaMin,
+                        ),
                     )
                 }
             }

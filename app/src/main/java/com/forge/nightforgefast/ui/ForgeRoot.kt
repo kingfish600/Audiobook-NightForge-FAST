@@ -14,12 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.forge.nightforgefast.R
 import com.forge.nightforgefast.di.LocalAppContainer
 import com.forge.nightforgefast.ui.screens.BookDetailScreen
 import com.forge.nightforgefast.ui.screens.LibraryScreen
@@ -35,7 +37,7 @@ fun ForgeRoot() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("NightForge FAST") },
+                title = { Text(stringResource(R.string.app_name)) },
                 navigationIcon = {
                     Icon(
                         Icons.Filled.MenuBook,
@@ -45,7 +47,7 @@ fun ForgeRoot() {
                 },
                 actions = {
                     IconButton(onClick = { nav.navigate("settings") }) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.action_settings))
                     }
                 },
             )

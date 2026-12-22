@@ -1,5 +1,7 @@
 package com.forge.nightforgefast.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -23,14 +26,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.forge.nightforgefast.R
 import com.forge.nightforgefast.di.LocalAppContainer
+import com.forge.nightforgefast.di.UiLanguage
 
 @Composable
 fun SettingsScreen() {
     val container = LocalAppContainer.current
     val threads by container.settings.numThreads.collectAsState()
     val charging by container.settings.requireCharging.collectAsState()
+    val uiLanguage by container.settings.uiLanguage.collectAsState()
+    val context = LocalContext.current
 
     Column(
         Modifier
@@ -40,16 +48,45 @@ fun SettingsScreen() {
     ) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                Text("Engine", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_language_title), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    UiLanguage.entries.forEach { entry ->
+                        FilterChip(
+                            selected = uiLanguage == entry,
+                            onClick = {
+                                container.settings.setUiLanguage(entry)
+                                (context as? android.app.Activity)?.recreate()
+                            },
+                            label = { Text(if (entry == UiLanguage.SYSTEM) stringResource(R.string.settings_language_system) else entry.nativeName) },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.settings_language_caption),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.settings_engine_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Paradee-8M-v1.3 - 8 voices in English, Hindi, French and Spanish, 24 kHz, bundled with the app (no download)",
+                    stringResource(R.string.settings_engine_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { container.engine.release() }) {
-                    Text("Free engine memory")
+                    Text(stringResource(R.string.settings_release_engine))
                 }
             }
         }
@@ -57,12 +94,11 @@ fun SettingsScreen() {
         Spacer(Modifier.height(16.dp))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                Text("Synthesis", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_synthesis_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
-                Text("CPU threads: $threads")
+                Text(stringResource(R.string.settings_threads_label, threads))
                 Text(
-                    "2 threads is the sweet spot on both measured devices (13.6× realtime on a low-power " +
-                        "tablet, 59× on a Snapdragon 8 Elite phone); more threads only add contention.",
+                    stringResource(R.string.settings_threads_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -74,10 +110,9 @@ fun SettingsScreen() {
                 )
 
                 val segLen by container.settings.segmentChars.collectAsState()
-                Text("Segment length: $segLen chars")
+                Text(stringResource(R.string.settings_segment_label, segLen))
                 Text(
-                    "Text synthesized per engine call. Longer segments can be more efficient per " +
-                        "character; shorter ones stop sooner. Default 280.",
+                    stringResource(R.string.settings_segment_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -90,17 +125,17 @@ fun SettingsScreen() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = charging, onCheckedChange = { container.settings.setRequireCharging(it) })
                     Spacer(Modifier.padding(start = 8.dp))
-                    Text("Forge only while charging (pauses when unplugged)")
+                    Text(stringResource(R.string.settings_require_charging))
                 }
                 Spacer(Modifier.height(20.dp))
-                Text("While forging, keep screen", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_forge_screen_title), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 val forgeScreen by container.settings.forgeScreen.collectAsState()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.FilterChip(
                         selected = forgeScreen == "off",
                         onClick = { container.settings.setForgeScreen("off") },
-                        label = { Text("Off") },
+                        label = { Text(stringResource(R.string.settings_forge_screen_off)) },
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                             containerColor = MaterialTheme.colorScheme.surface,
                             labelColor = if (forgeScreen == "off") MaterialTheme.colorScheme.onSurfaceVariant
@@ -114,7 +149,7 @@ fun SettingsScreen() {
                     androidx.compose.material3.FilterChip(
                         selected = forgeScreen == "night",
                         onClick = { container.settings.setForgeScreen("night") },
-                        label = { Text("🌙 Night forge") },
+                        label = { Text(stringResource(R.string.settings_forge_screen_night)) },
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                             containerColor = if (forgeScreen == "night") androidx.compose.ui.graphics.Color(0xFF33190A)
                                              else MaterialTheme.colorScheme.surface,
@@ -130,8 +165,8 @@ fun SettingsScreen() {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     when (forgeScreen) {
-                        "night" -> "Night forge: a black fullscreen view holds foreground status so performance clocks persist overnight. Set brightness low first."
-                        else -> "Off: no screen handling — background runs may be clock-throttled by your device."
+                        "night" -> stringResource(R.string.settings_forge_screen_night_desc)
+                        else -> stringResource(R.string.settings_forge_screen_off_desc)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -139,13 +174,13 @@ fun SettingsScreen() {
 
                 Spacer(Modifier.height(12.dp))
                 val codec by container.settings.codec.collectAsState()
-                Text("Audio format", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_audio_format_title), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.FilterChip(
                         selected = codec == "opus",
                         onClick = { container.settings.setCodec("opus") },
-                        label = { Text("Opus · .ogg") },
+                        label = { Text(stringResource(R.string.settings_codec_opus)) },
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                             containerColor = if (codec == "opus") androidx.compose.ui.graphics.Color(0xFF33190A)
                                              else MaterialTheme.colorScheme.surface,
@@ -161,7 +196,7 @@ fun SettingsScreen() {
                     androidx.compose.material3.FilterChip(
                         selected = codec == "aac",
                         onClick = { container.settings.setCodec("aac") },
-                        label = { Text("AAC · .m4a") },
+                        label = { Text(stringResource(R.string.settings_codec_aac)) },
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                             containerColor = if (codec == "aac") androidx.compose.ui.graphics.Color(0xFF33190A)
                                              else MaterialTheme.colorScheme.surface,
@@ -177,7 +212,7 @@ fun SettingsScreen() {
                     androidx.compose.material3.FilterChip(
                         selected = codec == "wav",
                         onClick = { container.settings.setCodec("wav") },
-                        label = { Text("WAV") },
+                        label = { Text(stringResource(R.string.settings_codec_wav)) },
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                             containerColor = if (codec == "wav") androidx.compose.ui.graphics.Color(0xFF33190A)
                                              else MaterialTheme.colorScheme.surface,
@@ -192,11 +227,9 @@ fun SettingsScreen() {
                 }
                 Text(
                     when (codec) {
-                        "opus" -> "Opus: smaller files, great quality; supported by modern players. " +
-                            "Non-standard sample rates are resampled automatically. Applies to future renders."
-                        "wav" -> "WAV: uncompressed — maximum fidelity, enormous files. Best reserved for " +
-                            "short content where quality matters more than storage."
-                        else -> "AAC (.m4a): plays everywhere. Applies to future renders."
+                        "opus" -> stringResource(R.string.settings_codec_opus_desc)
+                        "wav" -> stringResource(R.string.settings_codec_wav_desc)
+                        else -> stringResource(R.string.settings_codec_aac_desc)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -204,7 +237,7 @@ fun SettingsScreen() {
 
                 Spacer(Modifier.height(12.dp))
                 val exportTree by container.settings.exportTreeUri.collectAsState()
-                Text("Export folder", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_export_folder_title), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
                 val exportCtx = androidx.compose.ui.platform.LocalContext.current
                 val folderPicker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -222,18 +255,20 @@ fun SettingsScreen() {
                     }
                 }
                 Text(
-                    exportTree?.let { "Custom folder selected (chapters land in a sub-folder per book)." }
-                        ?: "Default: Music/AudiobookForge in the shared music library.",
+                    stringResource(
+                        if (exportTree != null) R.string.settings_export_folder_custom
+                        else R.string.settings_export_folder_default
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row {
                     OutlinedButton(onClick = { folderPicker.launch(null) }) {
-                        Text(if (exportTree == null) "Choose a custom folder…" else "Change folder…")
+                        Text(stringResource(if (exportTree == null) R.string.settings_choose_folder else R.string.settings_change_folder))
                     }
                     if (exportTree != null) {
                         Spacer(Modifier.padding(start = 8.dp))
-                        TextButton(onClick = { container.settings.setExportTreeUri(null) }) { Text("Use default") }
+                        TextButton(onClick = { container.settings.setExportTreeUri(null) }) { Text(stringResource(R.string.settings_use_default_folder)) }
                     }
                 }
 
@@ -242,8 +277,7 @@ fun SettingsScreen() {
                 val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
                 val exempt = pm.isIgnoringBatteryOptimizations(ctx.packageName)
                 Text(
-                    if (exempt) "Battery optimization: exempt ✓ — background renders keep full speed"
-                    else "Battery optimization: ACTIVE — Android may throttle overnight renders heavily",
+                    stringResource(if (exempt) R.string.settings_battery_exempt else R.string.settings_battery_active),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (exempt) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 )
@@ -257,7 +291,7 @@ fun SettingsScreen() {
                                 ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                             )
                         }
-                    }) { Text("Allow unrestricted background forging…") }
+                    }) { Text(stringResource(R.string.settings_allow_background)) }
                 }
             }
         }
@@ -269,25 +303,23 @@ fun SettingsScreen() {
             OutlinedButton(onClick = {
                 val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(android.content.Intent.EXTRA_SUBJECT, "Audiobook NightForge crash report")
+                    putExtra(android.content.Intent.EXTRA_SUBJECT, crashCtx.getString(R.string.settings_crash_subject))
                     putExtra(android.content.Intent.EXTRA_TEXT, runCatching { crashFile.readText() }.getOrDefault(""))
                 }
                 runCatching {
                     crashCtx.startActivity(
-                        android.content.Intent.createChooser(send, "Share crash report")
+                        android.content.Intent.createChooser(send, crashCtx.getString(R.string.settings_share_crash))
                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 }
             }) {
-                Text("Share crash report", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.settings_share_crash), color = MaterialTheme.colorScheme.error)
             }
         }
 
         Spacer(Modifier.height(24.dp))
         Text(
-            "Audiobook NightForge ${com.forge.nightforgefast.BuildConfig.VERSION_NAME} — forges EPUB/TXT/PDF books into " +
-                ".ogg/.m4a/.wav chapters fully offline using Paradee-8M-v1.3 (four English voices, 24 kHz). Forging runs as background work " +
-                "and can be restricted to charging state so it never touches your battery.",
+            stringResource(R.string.settings_about, com.forge.nightforgefast.BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

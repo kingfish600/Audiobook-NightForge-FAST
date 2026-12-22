@@ -12,6 +12,11 @@ class AppSettings(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("forge_settings", Context.MODE_PRIVATE)
 
+    private val _uiLanguage = MutableStateFlow(
+        UiLanguage.fromTag(prefs.getString(LocaleHelper.KEY_UI_LANGUAGE, "")),
+    )
+    val uiLanguage: StateFlow<UiLanguage> = _uiLanguage.asStateFlow()
+
     private val _numThreads = MutableStateFlow(prefs.getInt(KEY_THREADS, 2))
     val numThreads: StateFlow<Int> = _numThreads.asStateFlow()
 
@@ -43,6 +48,11 @@ class AppSettings(context: Context) {
     val forgeScreen: StateFlow<String> = _forgeScreen.asStateFlow()
     private val _exportTreeUri = MutableStateFlow(prefs.getString(KEY_EXPORT_TREE, null))
     val exportTreeUri: StateFlow<String?> = _exportTreeUri.asStateFlow()
+
+    fun setUiLanguage(v: UiLanguage) {
+        prefs.edit().putString(LocaleHelper.KEY_UI_LANGUAGE, v.tag).apply()
+        _uiLanguage.value = v
+    }
 
     fun setNumThreads(v: Int) { prefs.edit().putInt(KEY_THREADS, v).apply(); _numThreads.value = v }
     fun setRequireCharging(v: Boolean) { prefs.edit().putBoolean(KEY_CHARGING, v).apply(); _requireCharging.value = v }

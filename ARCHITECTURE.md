@@ -32,6 +32,9 @@ chapter text
 ```
 di/AppContainer        composition root; owns all singletons, reached via
                        (application as ForgeApp).container (NOT CompositionLocal)
+di/UiLanguage          interface language choice (SYSTEM/EN/HI/FR/ES)
+di/LocaleHelper        applies it in ForgeApp/activity attachBaseContext
+res/values, values-hi/fr/es   English source strings + translations (112 keys)
 data/model             Book (voice name, speed), Chapter, ChapterStatus
 data/parser            EpubParser / TxtParser / PdfParser -> ParsedBook(title, chapters)
                        PdfParser.sanitize() strips PDF font-map garbage BEFORE TTS

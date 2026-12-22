@@ -191,9 +191,10 @@ Two threads is the sweet spot on both; the default setting is 2.
 
 1. **UK English voices use the US lexicon** (`bf_isabella`, `bm_fable`). Adding
    misaki's GB gold/silver and a British flag in the G2P would fix it.
-2. **The app interface is English-only.** The language picker selects the
-   *reading* language. Full UI localization would mean extracting the hardcoded
-   Compose strings into resources and translating them.
+2. **Interface localization**: done for English, Hindi, French and Spanish
+   (`res/values-hi/fr/es`, language picker in Settings, applied via
+   `LocaleHelper` in `attachBaseContext`). Adding another language = one
+   `values-XX/strings.xml` with the 120 keys; missing keys fall back to English.
 3. **Changing voice after a render does not re-render existing chapters** (the
    worker skips DONE chapters). A "re-forge with new voice" action would help.
 4. No instrumentation tests; `EngineProbeActivity` is the device test harness.

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- हिंदी अनुवाद: values/strings.xml के आधार पर -->
+
+    <!-- Root navigation / shared actions -->
+    <string name="action_settings">सेटिंग्स</string>
+    <string name="action_delete">हटाएँ</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_dismiss">खारिज करें</string>
+
+    <!-- Foreground conversion notification -->
+    <string name="notif_channel_conversion">रूपांतरण</string>
+    <string name="notif_channel_conversion_desc">ऑडियोबुक रेंडरिंग की प्रगति</string>
+    <string name="notif_starting">शुरू हो रहा है…</string>
+    <string name="notif_preparing">तैयारी हो रही है…</string>
+    <string name="notif_failed">विफल: %1$s</string>
+    <string name="notif_error">त्रुटि: %1$s</string>
+    <string name="notif_progress">%1$s · %2$d/%3$d खंड · शेष ~%4$d मिनट</string>
+    <string name="forge_starting_engine">इंजन शुरू हो रहा है…</string>
+
+    <!-- Mini player -->
+    <string name="player_previous_chapter">पिछला अध्याय</string>
+    <string name="player_play_pause">चलाएँ/रोकें</string>
+    <string name="player_next_chapter">अगला अध्याय</string>
+    <string name="player_close">प्लेयर बंद करें</string>
+    <string name="player_chapter_progress">%1$s · %2$s / %3$s</string>
+
+    <!-- Night forge fullscreen activity -->
+    <string name="night_rtf_progress">"rtf %1$.2f   ·   %2$.0f%%"</string>
+    <string name="night_chapter_progress">अध्याय %1$d / %2$d — %3$s</string>
+    <string name="night_forging_hint">बनाया जा रहा है… इस स्क्रीन को चालू रखें</string>
+    <string name="night_finishing">पूरा हो रहा है…</string>
+
+    <!-- Library screen -->
+    <string name="library_add_book_cd">पुस्तक जोड़ें</string>
+    <string name="library_import_cta">EPUB / TXT / PDF आयात करें</string>
+    <string name="library_empty_title">अभी कोई पुस्तक नहीं</string>
+    <string name="library_empty_body">EPUB, TXT या PDF फ़ाइल आयात करें, फिर उसे इसी फ़ोन पर ऑडियोबुक में बदलें\nपूरी तरह ऑफ़लाइन, कुछ भी सेट अप करने की ज़रूरत नहीं।</string>
+    <string name="library_delete_dialog_title">यह पुस्तक हटाएँ?</string>
+    <string name="library_delete_dialog_body">“%1$s” और इसका सारा बना हुआ ऑडियो डिवाइस से हमेशा के लिए हट जाएगा।</string>
+    <string name="library_deleted_snackbar">“%1$s” हटाया गया</string>
+    <string name="library_delete_book_cd">पुस्तक हटाएँ</string>
+    <string name="library_chapter_progress">" %1$d/%2$d"</string>
+
+    <!-- Book detail screen -->
+    <string name="book_not_found">पुस्तक नहीं मिली।</string>
+    <string name="book_language_label">भाषा</string>
+    <string name="book_voice_label">आवाज़</string>
+    <string name="book_voice_summary">%1$s · %2$s · Paradee-8M-v1.3</string>
+    <string name="book_preview_busy">"  पूर्वावलोकन बनाया जा रहा है…"</string>
+    <string name="book_preview_button">"  इस गति का पूर्वावलोकन"</string>
+    <string name="book_speed_label">गति: %1$.2f×</string>
+    <string name="book_forging_hint">हर अध्याय पृष्ठभूमि में बनाया जाता है, जब आप अपना दिन बिताते हैं — या रात भर। सबसे अच्छे परिणाम के लिए इसे चार्ज पर लगाए रखें।</string>
+    <string name="book_forge_failed">बनाना विफल रहा</string>
+    <string name="book_notifications_off">इस ऐप के लिए सूचनाएँ बंद हैं — बनाना अभी भी काम करेगा, लेकिन आपको नोटिफ़िकेशन शेड में प्रगति नहीं दिखेगी।</string>
+    <string name="book_stopping_snackbar">रोका जा रहा है — मौजूदा ऑडियो खंड पूरा हो रहा है…</string>
+    <string name="book_stop_cd">बनाना रोकें</string>
+    <string name="book_stop_button">"  रोकें"</string>
+    <string name="book_stop_forging_button">"  बनाना रोकें"</string>
+    <string name="book_progress_detail">%1$s · %2$d/%3$d अध्याय · RTF %4$.2f</string>
+    <string name="book_start_cd">बनाना शुरू करें</string>
+    <string name="book_all_chapters_forged">"  सभी अध्याय तैयार ✓"</string>
+    <string name="book_continue_forging">"  बनाना जारी रखें"</string>
+    <string name="book_forge_audiobook">"  ऑडियोबुक बनाएँ"</string>
+    <string name="book_exported_chapters">%1$d अध्याय निर्यात किए</string>
+    <string name="book_nothing_exported">कुछ भी निर्यात नहीं हुआ — कोई तैयार अध्याय फ़ाइल नहीं मिली</string>
+    <string name="book_export_chapters_button">%1$d अध्याय म्यूज़िक लाइब्रेरी में निर्यात करें</string>
+    <string name="book_m4b_partial_summary">आंशिक बंडल: %1$d/%2$d · %3$s</string>
+    <string name="book_m4b_full_summary">पूरी पुस्तक बंडल हो गई: %1$d अध्याय · %2$s</string>
+    <string name="book_m4b_forging">"  बंडल बनाया जा रहा है…"</string>
+    <string name="book_m4b_export_full">" एकल फ़ाइल .m4b निर्यात करें (अध्यायों सहित)"</string>
+    <string name="book_m4b_export_partial">" .m4b निर्यात करें — आंशिक (%1$d/%2$d)"</string>
+    <string name="book_m4b_saved">एकल फ़ाइल ऑडियोबुक सहेजी गई</string>
+    <string name="book_m4b_export_failed">m4b निर्यात विफल: %1$s</string>
+    <string name="book_m4b_open_destination_failed">गंतव्य नहीं खोला जा सका</string>
+    <string name="book_m4b_no_file_error">बंडल से कोई फ़ाइल नहीं बनी</string>
+    <string name="book_m4b_default_filename">पुस्तक</string>
+
+    <!-- Chapter rows -->
+    <string name="chapter_cd_done">पूर्ण</string>
+    <string name="chapter_cd_failed">विफल</string>
+    <string name="chapter_cd_pending">लंबित</string>
+    <string name="chapter_play_cd">अध्याय चलाएँ</string>
+    <string name="chapter_forging_progress">निर्माण · %1$d%%</string>
+    <string name="chapter_forging">बनाया जा रहा है…</string>
+    <string name="chapter_chars">%1$d अक्षर</string>
+    <string name="chapter_status_pending">लंबित</string>
+    <string name="chapter_status_rendering">रेंडर हो रहा</string>
+    <string name="chapter_status_done">पूर्ण</string>
+    <string name="chapter_status_failed">विफल</string>
+    <string name="chapter_failed_snackbar">अध्याय पिछली बार विफल हुआ था — दोबारा कोशिश के लिए फिर से बनाएँ।</string>
+    <string name="chapter_forging_now_snackbar">“%1$s” अभी बनाया जा रहा है।</string>
+    <string name="chapter_not_forged_snackbar">अभी नहीं बना है — पहले “ऑडियोबुक बनाएँ” पर टैप करें।</string>
+
+    <!-- Settings screen -->
+    <string name="settings_language_title">ऐप की भाषा</string>
+    <string name="settings_language_caption">मेन्यू और लेबल बदलता है। ऑडियोबुक की भाषा हर पुस्तक के लिए अलग चुनी जाती है।</string>
+    <string name="settings_engine_title">इंजन</string>
+    <string name="settings_engine_description">Paradee-8M-v1.3 - अंग्रेज़ी, हिंदी, फ़्रेंच और स्पैनिश में 8 आवाज़ें, 24 kHz, ऐप के साथ शामिल (कोई डाउनलोड नहीं)</string>
+    <string name="settings_release_engine">इंजन मेमोरी मुक्त करें</string>
+    <string name="settings_synthesis_title">संश्लेषण</string>
+    <string name="settings_threads_label">CPU थ्रेड: %1$d</string>
+    <string name="settings_threads_description">2 थ्रेड दोनों मापे गए डिवाइसों पर सबसे अच्छा संतुलन हैं (कम-शक्ति वाले टैबलेट पर 13.6× रीयलटाइम, Snapdragon 8 Elite फ़ोन पर 59×); ज़्यादा थ्रेड केवल टकराव बढ़ाते हैं।</string>
+    <string name="settings_segment_label">खंड की लंबाई: %1$d अक्षर</string>
+    <string name="settings_segment_description">प्रति इंजन कॉल संश्लेषित टेक्स्ट। लंबे खंड प्रति अक्षर ज़्यादा कुशल हो सकते हैं; छोटे खंड जल्दी रुक जाते हैं। डिफ़ॉल्ट 280।</string>
+    <string name="settings_require_charging">केवल चार्जिंग के दौरान बनाएँ (चार्जर हटने पर रुक जाएगा)</string>
+    <string name="settings_forge_screen_title">बनाते समय स्क्रीन चालू रखें</string>
+    <string name="settings_forge_screen_off">बंद</string>
+    <string name="settings_forge_screen_night">🌙 रात्रि निर्माण</string>
+    <string name="settings_forge_screen_night_desc">रात्रि निर्माण: एक काला फ़ुलस्क्रीन व्यू फ़ोरग्राउंड स्थिति बनाए रखता है ताकि परफ़ॉर्मेंस क्लॉक रात भर बने रहें। पहले ब्राइटनेस कम करें।</string>
+    <string name="settings_forge_screen_off_desc">बंद: स्क्रीन का कोई प्रबंधन नहीं — पृष्ठभूमि में चलने वाले कार्य आपके डिवाइस द्वारा धीमे किए जा सकते हैं।</string>
+    <string name="settings_audio_format_title">ऑडियो फ़ॉर्मेट</string>
+    <string name="settings_codec_opus">Opus · .ogg</string>
+    <string name="settings_codec_aac">AAC · .m4a</string>
+    <string name="settings_codec_wav">WAV</string>
+    <string name="settings_codec_opus_desc">Opus: छोटी फ़ाइलें, बेहतरीन गुणवत्ता; आधुनिक प्लेयर इसे सपोर्ट करते हैं। गैर-मानक सैंपल रेट अपने आप रीसैंपल किए जाते हैं। आगे के रेंडर पर लागू होगा।</string>
+    <string name="settings_codec_wav_desc">WAV: असंपीड़ित — अधिकतम फ़िडेलिटी, बहुत बड़ी फ़ाइलें। छोटी सामग्री के लिए सबसे अच्छा, जहाँ गुणवत्ता स्टोरेज से ज़्यादा मायने रखती है।</string>
+    <string name="settings_codec_aac_desc">AAC (.m4a): हर जगह चलता है। आगे के रेंडर पर लागू होगा।</string>
+    <string name="settings_export_folder_title">निर्यात फ़ोल्डर</string>
+    <string name="settings_export_folder_custom">कस्टम फ़ोल्डर चुना गया (अध्याय हर पुस्तक के लिए सब-फ़ोल्डर में सहेजे जाते हैं)।</string>
+    <string name="settings_export_folder_default">डिफ़ॉल्ट: साझा म्यूज़िक लाइब्रेरी में Music/AudiobookForge।</string>
+    <string name="settings_choose_folder">कस्टम फ़ोल्डर चुनें…</string>
+    <string name="settings_change_folder">फ़ोल्डर बदलें…</string>
+    <string name="settings_use_default_folder">डिफ़ॉल्ट रखें</string>
+    <string name="settings_battery_exempt">बैटरी ऑप्टिमाइज़ेशन: छूट प्राप्त ✓ — पृष्ठभूमि रेंडर पूरी गति से चलते हैं</string>
+    <string name="settings_battery_active">बैटरी ऑप्टिमाइज़ेशन: सक्रिय — Android रात भर के रेंडर को बहुत धीमा कर सकता है</string>
+    <string name="settings_allow_background">पृष्ठभूमि में बिना रोक-टोक बनाने की अनुमति दें…</string>
+    <string name="settings_crash_subject">Audiobook NightForge क्रैश रिपोर्ट</string>
+    <string name="settings_share_crash">क्रैश रिपोर्ट साझा करें</string>
+    <string name="settings_about">Audiobook NightForge %1$s — EPUB/TXT/PDF पुस्तकों को पूरी तरह ऑफ़लाइन Paradee-8M-v1.3 (अंग्रेज़ी, हिंदी, फ़्रेंच और स्पैनिश में आठ आवाज़ें, 24 kHz) से .ogg/.m4a/.wav अध्यायों में बनाता है। निर्माण पृष्ठभूमि कार्य के रूप में चलता है और इसे केवल चार्जिंग स्थिति तक सीमित किया जा सकता है ताकि यह आपकी बैटरी को कभी न छुए।</string>
+    <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="voice_label_af_heart">अमेरिकी महिला · प्रमुख</string>
+    <string name="voice_label_bf_isabella">ब्रिटिश महिला</string>
+    <string name="voice_label_am_puck">अमेरिकी पुरुष · चंचल</string>
+    <string name="voice_label_bm_fable">ब्रिटिश पुरुष · गर्मजोश</string>
+    <string name="voice_label_hf_alpha">हिन्दी महिला</string>
+    <string name="voice_label_hm_omega">हिन्दी पुरुष</string>
+    <string name="voice_label_ff_siwis">फ़्रेंच महिला</string>
+    <string name="voice_label_em_alex">स्पेनिश पुरुष</string>
+</resources>

@@ -45,7 +45,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.forge.nightforgefast.R
 import com.forge.nightforgefast.conversion.ConversionState
 import com.forge.nightforgefast.conversion.ConversionWorker
 import com.forge.nightforgefast.data.model.Book
@@ -64,7 +66,7 @@ fun BookDetailScreen(bookId: String?) {
     val settings by container.settings.requireCharging.collectAsState()
 
     if (book == null) {
-        Column(Modifier.fillMaxSize().padding(24.dp)) { Text("Book not found.") }
+        Column(Modifier.fillMaxSize().padding(24.dp)) { Text(stringResource(R.string.book_not_found)) }
         return
     }
 
@@ -85,13 +87,15 @@ fun BookDetailScreen(bookId: String?) {
                 runCatching {
                     context.contentResolver.openOutputStream(uri)?.use { out ->
                         src.inputStream().use { it.copyTo(out) }
-                    } ?: error("Could not open destination")
+                    } ?: error(context.getString(R.string.book_m4b_open_destination_failed))
                 }.onSuccess {
                     src.delete()
                     pendingM4b = null
-                    snackbar.showSnackbar("Single-file audiobook saved")
+                    snackbar.showSnackbar(context.getString(R.string.book_m4b_saved))
                 }.onFailure { t ->
-                    snackbar.showSnackbar("m4b export failed: ${t.message ?: t.javaClass.simpleName}")
+                    snackbar.showSnackbar(
+                        context.getString(R.string.book_m4b_export_failed, t.message ?: t.javaClass.simpleName)
+                    )
                 }
             }
         } else {
@@ -119,7 +123,7 @@ fun BookDetailScreen(bookId: String?) {
                     // so the chips must drive their own state like the speed slider.
                     var voice by remember(book.id) { mutableStateOf(book.voice) }
                     val selectedVoice = com.forge.nightforgefast.tts.ParadeeVoices.byName(voice)
-                    Text("Language", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.book_language_label), style = MaterialTheme.typography.bodyMedium)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -140,7 +144,7 @@ fun BookDetailScreen(bookId: String?) {
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text("Voice", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.book_voice_label), style = MaterialTheme.typography.bodyMedium)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -162,8 +166,11 @@ fun BookDetailScreen(bookId: String?) {
                             }
                     }
                     Text(
-                        selectedVoice.label + " · " + selectedVoice.language.displayName +
-                            " · Paradee-8M-v1.3",
+                        stringResource(
+                            R.string.book_voice_summary,
+                            stringResource(selectedVoice.labelRes),
+                            selectedVoice.language.nativeName,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -183,12 +190,15 @@ fun BookDetailScreen(bookId: String?) {
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                        Text(if (previewBusy) "  Generating preview…" else "  Preview this speed")
+                        Text(
+                            if (previewBusy) stringResource(R.string.book_preview_busy)
+                            else stringResource(R.string.book_preview_button)
+                        )
                     }
 
                     Spacer(Modifier.height(6.dp))
                     var speed by remember(book.id) { mutableFloatStateOf(book.speed) }
-                    Text("Speed: ${"%.2f".format(speed)}×", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.book_speed_label, speed), style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = speed,
                         onValueChange = {
@@ -200,7 +210,7 @@ fun BookDetailScreen(bookId: String?) {
                     )
 
                     Text(
-                        "Each chapter is forged in the background while you go about your day — or overnight. Keep it plugged in for best results.",
+                        stringResource(R.string.book_forging_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -209,9 +219,9 @@ fun BookDetailScreen(bookId: String?) {
                     failed?.let {
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp)) {
-                                Text("Forge failed", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(R.string.book_forge_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
                                 Text(it.message, style = MaterialTheme.typography.bodySmall)
-                                TextButton(onClick = { container.conversion.idle() }) { Text("Dismiss") }
+                                TextButton(onClick = { container.conversion.idle() }) { Text(stringResource(R.string.action_dismiss)) }
                             }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -219,7 +229,7 @@ fun BookDetailScreen(bookId: String?) {
                     val notifsEnabled = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
                     if (!notifsEnabled) {
                         Text(
-                            "Notifications are off for this app — forging still works, but you won't see progress in the notification shade.",
+                            stringResource(R.string.book_notifications_off),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -232,16 +242,19 @@ fun BookDetailScreen(bookId: String?) {
                                     modifier = Modifier.weight(1f),
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text("Starting engine…", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.forge_starting_engine), style = MaterialTheme.typography.bodySmall)
                             }
                             Button(
                                 onClick = {
                                     ConversionWorker.cancel(context, book.id, container.conversion)
                                     container.conversion.markUiStopped()
-                                    snackbarScope.launch { snackbar.showSnackbar("Stopping — finishing the current audio segment…") }
+                                    snackbarScope.launch { snackbar.showSnackbar(context.getString(R.string.book_stopping_snackbar)) }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Icon(Icons.Filled.Pause, contentDescription = "Stop forging"); Text("  Stop") }
+                            ) {
+                                Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.book_stop_cd))
+                                Text(stringResource(R.string.book_stop_button))
+                            }
                         }
                         running != null -> {
                             LinearProgressIndicator(
@@ -250,17 +263,26 @@ fun BookDetailScreen(bookId: String?) {
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                "${running.chapterTitle} · ${running.chaptersDone}/${running.chaptersTotal} chapters · RTF ${"%.2f".format(running.lastChunkRtf)}",
+                                stringResource(
+                                    R.string.book_progress_detail,
+                                    running.chapterTitle,
+                                    running.chaptersDone,
+                                    running.chaptersTotal,
+                                    running.lastChunkRtf,
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             Button(
                                 onClick = {
                                     ConversionWorker.cancel(context, book.id, container.conversion)
                                     container.conversion.markUiStopped()
-                                    snackbarScope.launch { snackbar.showSnackbar("Stopping — finishing the current audio segment…") }
+                                    snackbarScope.launch { snackbar.showSnackbar(context.getString(R.string.book_stopping_snackbar)) }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Icon(Icons.Filled.Pause, contentDescription = "Stop forging"); Text("  Stop forging") }
+                            ) {
+                                Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.book_stop_cd))
+                                Text(stringResource(R.string.book_stop_forging_button))
+                            }
                         }
                         else -> {
                             val bookComplete = book.chapters.isNotEmpty() &&
@@ -282,12 +304,12 @@ fun BookDetailScreen(bookId: String?) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = "Start forging")
+                                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.book_start_cd))
                                 Text(
                                     when {
-                                        bookComplete -> "  All chapters forged ✓"
-                                        book.doneCount > 0 -> "  Continue forging"
-                                        else -> "  Forge audiobook"
+                                        bookComplete -> stringResource(R.string.book_all_chapters_forged)
+                                        book.doneCount > 0 -> stringResource(R.string.book_continue_forging)
+                                        else -> stringResource(R.string.book_forge_audiobook)
                                     }
                                 )
                             }
@@ -305,13 +327,13 @@ fun BookDetailScreen(bookId: String?) {
                                                 )
                                             }
                                             snackbar.showSnackbar(
-                                                if (count > 0) "Exported $count chapter(s)"
-                                                else "Nothing exported — no finished chapter files found"
+                                                if (count > 0) context.getString(R.string.book_exported_chapters, count)
+                                                else context.getString(R.string.book_nothing_exported)
                                             )
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                ) { Text("Export ${book.doneCount} chapter(s) to Music library") }
+                                ) { Text(stringResource(R.string.book_export_chapters_button, book.doneCount)) }
 
                                 Spacer(Modifier.height(8.dp))
                                 if (!com.forge.nightforgefast.audio.M4bExporter.requiresAac(book)) {
@@ -327,17 +349,22 @@ fun BookDetailScreen(bookId: String?) {
                                                             val stamp = System.currentTimeMillis()
                                                             val safeTitle = book.title
                                                                 .replace(Regex("[\\\\/:*?\"<>|\u0000-\u001F]"), "_")
-                                                                .trim().ifEmpty { "book" }
+                                                                .trim().ifEmpty { context.getString(R.string.book_m4b_default_filename) }
                                                             val tmp = java.io.File(context.cacheDir, "$safeTitle-$stamp.m4b")
                                                             com.forge.nightforgefast.audio.M4bExporter.export(
                                                                 book,
                                                                 container.library.audioDir(book.id),
                                                                 tmp,
                                                                 appleChapters = container.settings.appleChapters.value,
-                                                            ).also { check(it.file.exists()) { "bundle produced no file" } }
+                                                            ).also { check(it.file.exists()) { context.getString(R.string.book_m4b_no_file_error) } }
                                                         }.getOrElse { t ->
                                                             android.util.Log.e("NightForge", "m4b export failed", t)
-                                                            error("m4b export failed: ${t.message ?: t.javaClass.simpleName}")
+                                                            error(
+                                                                context.getString(
+                                                                    R.string.book_m4b_export_failed,
+                                                                    t.message ?: t.javaClass.simpleName,
+                                                                )
+                                                            )
                                                         }
                                                     }
                                                     pendingM4b = res.file
@@ -345,10 +372,19 @@ fun BookDetailScreen(bookId: String?) {
                                                         ".Part${res.chapters}of${book.chapters.size}.m4b" else ".m4b"
                                                     m4bLauncher.launch("${book.title}$suffix")
                                                     snackbar.showSnackbar(
-                                                        (if (res.chapters < book.chapters.size)
-                                                            "Partial bundle: ${res.chapters}/${book.chapters.size}"
-                                                        else "Full book bundled: ${res.chapters} chapters") +
-                                                        " · " + res.anatomy
+                                                        if (res.chapters < book.chapters.size)
+                                                            context.getString(
+                                                                R.string.book_m4b_partial_summary,
+                                                                res.chapters,
+                                                                book.chapters.size,
+                                                                res.anatomy,
+                                                            )
+                                                        else
+                                                            context.getString(
+                                                                R.string.book_m4b_full_summary,
+                                                                res.chapters,
+                                                                res.anatomy,
+                                                            )
                                                     )
                                                 } catch (t: Throwable) {
                                                     snackbar.showSnackbar(t.message ?: t.javaClass.simpleName)
@@ -362,9 +398,15 @@ fun BookDetailScreen(bookId: String?) {
                                         Icon(Icons.Filled.CheckCircle, contentDescription = null)
                                         Text(
                                             when {
-                                                m4bExporting -> "  Forging bundle…"
-                                                book.doneCount >= book.chapters.size -> " Export single-file .m4b (with chapters)"
-                                                else -> " Export .m4b — partial (${book.doneCount}/${book.chapters.size})"
+                                                m4bExporting -> stringResource(R.string.book_m4b_forging)
+                                                book.doneCount >= book.chapters.size ->
+                                                    stringResource(R.string.book_m4b_export_full)
+                                                else ->
+                                                    stringResource(
+                                                        R.string.book_m4b_export_partial,
+                                                        book.doneCount,
+                                                        book.chapters.size,
+                                                    )
                                             }
                                         )
                                     }
@@ -384,11 +426,11 @@ fun BookDetailScreen(bookId: String?) {
                 if (ch.status == ChapterStatus.DONE && ch.audioFile != null) {
                     container.player.playBook(book, ch.index)
                 } else if (ch.status == ChapterStatus.FAILED) {
-                    snackbarScope.launch { snackbar.showSnackbar("Chapter failed last time — re-run Forge to retry it.") }
+                    snackbarScope.launch { snackbar.showSnackbar(context.getString(R.string.chapter_failed_snackbar)) }
                 } else if (ch.status == ChapterStatus.RENDERING) {
-                    snackbarScope.launch { snackbar.showSnackbar("“${ch.title}” is being forged right now.") }
+                    snackbarScope.launch { snackbar.showSnackbar(context.getString(R.string.chapter_forging_now_snackbar, ch.title)) }
                 } else {
-                    snackbarScope.launch { snackbar.showSnackbar("Not forged yet — tap “Forge audiobook” first.") }
+                    snackbarScope.launch { snackbar.showSnackbar(context.getString(R.string.chapter_not_forged_snackbar)) }
                 }
             })
         }
@@ -418,9 +460,9 @@ private fun ChapterRow(
     ) {
         when {
             chapter.status == ChapterStatus.DONE ->
-                Icon(Icons.Filled.CheckCircle, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.chapter_cd_done), tint = MaterialTheme.colorScheme.primary)
             chapter.status == ChapterStatus.FAILED ->
-                Icon(Icons.Filled.Error, contentDescription = "Failed", tint = MaterialTheme.colorScheme.error)
+                Icon(Icons.Filled.Error, contentDescription = stringResource(R.string.chapter_cd_failed), tint = MaterialTheme.colorScheme.error)
             chapter.status == ChapterStatus.RENDERING && renderPct != null ->
                 androidx.compose.material3.CircularProgressIndicator(
                     progress = { renderPct },
@@ -433,7 +475,7 @@ private fun ChapterRow(
                     strokeWidth = 2.5.dp,
                 )
             else ->
-                Icon(Icons.Filled.RadioButtonUnchecked, contentDescription = "Pending", tint = MaterialTheme.colorScheme.outline)
+                Icon(Icons.Filled.RadioButtonUnchecked, contentDescription = stringResource(R.string.chapter_cd_pending), tint = MaterialTheme.colorScheme.outline)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -442,17 +484,17 @@ private fun ChapterRow(
                 when {
                     chapter.durationMs > 0 -> fmtDur(chapter.durationMs)
                     chapter.status == ChapterStatus.RENDERING && renderPct != null ->
-                        "forging · ${(renderPct * 100).toInt()}%"
-                    chapter.status == ChapterStatus.RENDERING -> "forging…"
-                    chapter.status == ChapterStatus.PENDING -> "${chapter.charCount} chars"
-                    else -> chapter.status.name.lowercase()
+                        stringResource(R.string.chapter_forging_progress, (renderPct * 100).toInt())
+                    chapter.status == ChapterStatus.RENDERING -> stringResource(R.string.chapter_forging)
+                    chapter.status == ChapterStatus.PENDING -> stringResource(R.string.chapter_chars, chapter.charCount)
+                    else -> stringResource(chapterStatusLabel(chapter.status))
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (chapter.status == ChapterStatus.DONE && audioExists) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = "Play chapter", tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.chapter_play_cd), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -460,4 +502,12 @@ private fun ChapterRow(
 private fun fmtDur(ms: Long): String {
     val totalSec = ms / 1000
     return "%d:%02d".format(totalSec / 60, totalSec % 60)
+}
+
+/** Lower-case status label shown under a chapter title. */
+private fun chapterStatusLabel(status: ChapterStatus): Int = when (status) {
+    ChapterStatus.PENDING -> R.string.chapter_status_pending
+    ChapterStatus.RENDERING -> R.string.chapter_status_rendering
+    ChapterStatus.DONE -> R.string.chapter_status_done
+    ChapterStatus.FAILED -> R.string.chapter_status_failed
 }

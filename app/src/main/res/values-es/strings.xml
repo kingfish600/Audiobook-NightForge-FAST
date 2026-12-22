@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Navegación raíz / acciones compartidas -->
+    <string name="action_settings">Ajustes</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_dismiss">Descartar</string>
+
+    <!-- Notificación de conversión en primer plano -->
+    <string name="notif_channel_conversion">Conversión</string>
+    <string name="notif_channel_conversion_desc">Progreso del procesamiento del audiolibro</string>
+    <string name="notif_starting">Iniciando…</string>
+    <string name="notif_preparing">Preparando…</string>
+    <string name="notif_failed">Falló: %1$s</string>
+    <string name="notif_error">Error: %1$s</string>
+    <string name="notif_progress">%1$s · %2$d/%3$d segmentos · ~%4$d min restantes</string>
+    <string name="forge_starting_engine">Iniciando el motor…</string>
+
+    <!-- Reproductor mini -->
+    <string name="player_previous_chapter">Capítulo anterior</string>
+    <string name="player_play_pause">Reproducir/pausar</string>
+    <string name="player_next_chapter">Capítulo siguiente</string>
+    <string name="player_close">Cerrar reproductor</string>
+    <string name="player_chapter_progress">%1$s · %2$s / %3$s</string>
+
+    <!-- Actividad de pantalla completa de forja nocturna -->
+    <string name="night_rtf_progress">"rtf %1$.2f   ·   %2$.0f%%"</string>
+    <string name="night_chapter_progress">capítulo %1$d de %2$d — %3$s</string>
+    <string name="night_forging_hint">forjando… deja esta pantalla encendida</string>
+    <string name="night_finishing">terminando…</string>
+
+    <!-- Pantalla de biblioteca -->
+    <string name="library_add_book_cd">Añadir un libro</string>
+    <string name="library_import_cta">Importar EPUB / TXT / PDF</string>
+    <string name="library_empty_title">Aún no hay libros</string>
+    <string name="library_empty_body">Importa un archivo EPUB, TXT o PDF y conviértelo en audiolibro\ndirectamente en este teléfono: totalmente sin conexión, sin nada que configurar.</string>
+    <string name="library_delete_dialog_title">¿Eliminar este libro?</string>
+    <string name="library_delete_dialog_body">“%1$s” y todo su audio generado se eliminarán permanentemente del dispositivo.</string>
+    <string name="library_deleted_snackbar">Se eliminó “%1$s”</string>
+    <string name="library_delete_book_cd">Eliminar libro</string>
+    <string name="library_chapter_progress">" %1$d/%2$d"</string>
+
+    <!-- Pantalla de detalle del libro -->
+    <string name="book_not_found">Libro no encontrado.</string>
+    <string name="book_language_label">Idioma</string>
+    <string name="book_voice_label">Voz</string>
+    <string name="book_voice_summary">%1$s · %2$s · Paradee-8M-v1.3</string>
+    <string name="book_preview_busy">"  Generando vista previa…"</string>
+    <string name="book_preview_button">"  Probar esta velocidad"</string>
+    <string name="book_speed_label">Velocidad: %1$.2f×</string>
+    <string name="book_forging_hint">Cada capítulo se forja en segundo plano mientras haces tu día a día, o durante la noche. Mantén el dispositivo enchufado para obtener mejores resultados.</string>
+    <string name="book_forge_failed">Error al forjar</string>
+    <string name="book_notifications_off">Las notificaciones están desactivadas para esta app: la forja sigue funcionando, pero no verás el progreso en el panel de notificaciones.</string>
+    <string name="book_stopping_snackbar">Deteniendo: terminando el segmento de audio actual…</string>
+    <string name="book_stop_cd">Detener forja</string>
+    <string name="book_stop_button">"  Detener"</string>
+    <string name="book_stop_forging_button">"  Detener forja"</string>
+    <string name="book_progress_detail">%1$s · %2$d/%3$d capítulos · RTF %4$.2f</string>
+    <string name="book_start_cd">Iniciar forja</string>
+    <string name="book_all_chapters_forged">"  Todos los capítulos forjados ✓"</string>
+    <string name="book_continue_forging">"  Continuar forjando"</string>
+    <string name="book_forge_audiobook">"  Forjar audiolibro"</string>
+    <string name="book_exported_chapters">Se exportaron %1$d capítulo(s)</string>
+    <string name="book_nothing_exported">No se exportó nada: no se encontraron archivos de capítulos terminados</string>
+    <string name="book_export_chapters_button">Exportar %1$d capítulo(s) a la biblioteca de música</string>
+    <string name="book_m4b_partial_summary">Paquete parcial: %1$d/%2$d · %3$s</string>
+    <string name="book_m4b_full_summary">Libro completo empaquetado: %1$d capítulos · %2$s</string>
+    <string name="book_m4b_forging">"  Forjando paquete…"</string>
+    <string name="book_m4b_export_full">" Exportar .m4b de archivo único (con capítulos)"</string>
+    <string name="book_m4b_export_partial">" Exportar .m4b: parcial (%1$d/%2$d)"</string>
+    <string name="book_m4b_saved">Audiolibro de archivo único guardado</string>
+    <string name="book_m4b_export_failed">Error al exportar m4b: %1$s</string>
+    <string name="book_m4b_open_destination_failed">No se pudo abrir el destino</string>
+    <string name="book_m4b_no_file_error">el paquete no generó ningún archivo</string>
+    <string name="book_m4b_default_filename">libro</string>
+
+    <!-- Filas de capítulos -->
+    <string name="chapter_cd_done">Hecho</string>
+    <string name="chapter_cd_failed">Falló</string>
+    <string name="chapter_cd_pending">Pendiente</string>
+    <string name="chapter_play_cd">Reproducir capítulo</string>
+    <string name="chapter_forging_progress">forjando · %1$d%%</string>
+    <string name="chapter_forging">forjando…</string>
+    <string name="chapter_chars">%1$d caracteres</string>
+    <string name="chapter_status_pending">pendiente</string>
+    <string name="chapter_status_rendering">generando</string>
+    <string name="chapter_status_done">hecho</string>
+    <string name="chapter_status_failed">falló</string>
+    <string name="chapter_failed_snackbar">El capítulo falló la última vez; vuelve a forjar para reintentarlo.</string>
+    <string name="chapter_forging_now_snackbar">“%1$s” se está forjando ahora mismo.</string>
+    <string name="chapter_not_forged_snackbar">Aún no está forjado; primero toca “Forjar audiolibro”.</string>
+
+    <!-- Pantalla de ajustes -->
+    <string name="settings_language_title">Idioma de la app</string>
+    <string name="settings_language_caption">Cambia los menús y las etiquetas. El idioma del audiolibro se elige para cada libro.</string>
+    <string name="settings_engine_title">Motor</string>
+    <string name="settings_engine_description">Paradee-8M-v1.3: 8 voces en inglés, hindi, francés y español, 24 kHz, incluido en la app (sin descarga)</string>
+    <string name="settings_release_engine">Liberar memoria del motor</string>
+    <string name="settings_synthesis_title">Síntesis</string>
+    <string name="settings_threads_label">Hilos de CPU: %1$d</string>
+    <string name="settings_threads_description">2 hilos es el punto óptimo en ambos dispositivos medidos (13,6× en tiempo real en una tablet de bajo consumo, 59× en un teléfono Snapdragon 8 Elite); más hilos solo añaden contención.</string>
+    <string name="settings_segment_label">Longitud del segmento: %1$d caracteres</string>
+    <string name="settings_segment_description">Texto sintetizado por cada llamada al motor. Los segmentos más largos pueden ser más eficientes por carácter; los más cortos permiten detenerse antes. Predeterminado: 280.</string>
+    <string name="settings_require_charging">Forjar solo mientras se carga (se pausa al desconectar)</string>
+    <string name="settings_forge_screen_title">Mientras forja, mantener pantalla</string>
+    <string name="settings_forge_screen_off">Desactivado</string>
+    <string name="settings_forge_screen_night">🌙 Forja nocturna</string>
+    <string name="settings_forge_screen_night_desc">Forja nocturna: una vista negra a pantalla completa mantiene el estado en primer plano para que los relojes de rendimiento se mantengan durante la noche. Primero baja el brillo.</string>
+    <string name="settings_forge_screen_off_desc">Desactivado: sin control de pantalla; tu dispositivo puede limitar la frecuencia de las ejecuciones en segundo plano.</string>
+    <string name="settings_audio_format_title">Formato de audio</string>
+    <string name="settings_codec_opus">Opus · .ogg</string>
+    <string name="settings_codec_aac">AAC · .m4a</string>
+    <string name="settings_codec_wav">WAV</string>
+    <string name="settings_codec_opus_desc">Opus: archivos más pequeños y gran calidad; compatible con reproductores modernos. Las frecuencias de muestreo no estándar se remuestrean automáticamente. Se aplica a futuras generaciones.</string>
+    <string name="settings_codec_wav_desc">WAV: sin compresión; máxima fidelidad y archivos enormes. Mejor reservarlo para contenido corto donde la calidad importa más que el almacenamiento.</string>
+    <string name="settings_codec_aac_desc">AAC (.m4a): se reproduce en todas partes. Se aplica a futuras generaciones.</string>
+    <string name="settings_export_folder_title">Carpeta de exportación</string>
+    <string name="settings_export_folder_custom">Carpeta personalizada seleccionada (los capítulos se guardan en una subcarpeta por libro).</string>
+    <string name="settings_export_folder_default">Predeterminada: Music/AudiobookForge en la biblioteca de música compartida.</string>
+    <string name="settings_choose_folder">Elegir una carpeta personalizada…</string>
+    <string name="settings_change_folder">Cambiar carpeta…</string>
+    <string name="settings_use_default_folder">Usar la predeterminada</string>
+    <string name="settings_battery_exempt">Optimización de batería: exenta ✓; las generaciones en segundo plano mantienen la velocidad completa</string>
+    <string name="settings_battery_active">Optimización de batería: ACTIVA; Android puede limitar mucho las generaciones nocturnas</string>
+    <string name="settings_allow_background">Permitir forja en segundo plano sin restricciones…</string>
+    <string name="settings_crash_subject">Informe de fallo de Audiobook NightForge</string>
+    <string name="settings_share_crash">Compartir informe de fallo</string>
+    <string name="settings_about">Audiobook NightForge %1$s: forja libros EPUB/TXT/PDF en capítulos .ogg/.m4a/.wav totalmente sin conexión con Paradee-8M-v1.3 (ocho voces en inglés, hindi, francés y español, 24 kHz). La forja se ejecuta como trabajo en segundo plano y puede limitarse al estado de carga para que nunca afecte a tu batería.</string>
+    <string name="settings_language_system">Idioma del sistema</string>
+    <string name="voice_label_af_heart">Mujer estadounidense · principal</string>
+    <string name="voice_label_bf_isabella">Mujer británica</string>
+    <string name="voice_label_am_puck">Hombre estadounidense · juguetón</string>
+    <string name="voice_label_bm_fable">Hombre británico · cálido</string>
+    <string name="voice_label_hf_alpha">Mujer hindi</string>
+    <string name="voice_label_hm_omega">Hombre hindi</string>
+    <string name="voice_label_ff_siwis">Mujer francesa</string>
+    <string name="voice_label_em_alex">Hombre español</string>
+</resources>

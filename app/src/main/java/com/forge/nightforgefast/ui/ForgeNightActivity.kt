@@ -21,8 +21,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.forge.nightforgefast.ForgeApp
+import com.forge.nightforgefast.R
 import com.forge.nightforgefast.conversion.ConversionState
 
 /**
@@ -36,6 +38,11 @@ import com.forge.nightforgefast.conversion.ConversionState
  * Exits itself the moment the conversion leaves Running state.
  */
 class ForgeNightActivity : ComponentActivity() {
+
+    /** Applies the saved interface language to this activity's resources. */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.forge.nightforgefast.di.LocaleHelper.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,30 +92,39 @@ class ForgeNightActivity : ComponentActivity() {
                         val s = state
                         if (s is ConversionState.Running) {
                             Text(
-                                "${s.bookTitle}",
+                                s.bookTitle,
                                 color = Color(0xFF8F886B),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                "rtf %.2f   ·   %.0f%%".format(s.lastChunkRtf, s.overallFraction * 100),
+                                stringResource(
+                                    R.string.night_rtf_progress,
+                                    s.lastChunkRtf,
+                                    s.overallFraction * 100,
+                                ),
                                 color = Color(0xFFCFC49A),
                                 style = MaterialTheme.typography.titleLarge,
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                "chapter ${s.chaptersDone + 1} of ${s.chaptersTotal} — ${s.chapterTitle}",
+                                stringResource(
+                                    R.string.night_chapter_progress,
+                                    s.chaptersDone + 1,
+                                    s.chaptersTotal,
+                                    s.chapterTitle,
+                                ),
                                 color = Color(0xFF6E6852),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "forging… leave this screen on",
+                                stringResource(R.string.night_forging_hint),
                                 color = Color(0xFF55503E),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         } else {
-                            Text("finishing up…", color = Color(0xFF222222), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.night_finishing), color = Color(0xFF222222), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

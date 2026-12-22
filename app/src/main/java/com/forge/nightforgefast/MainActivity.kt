@@ -17,6 +17,11 @@ class MainActivity : ComponentActivity() {
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    /** Applies the saved interface language to this activity's resources. */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.forge.nightforgefast.di.LocaleHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

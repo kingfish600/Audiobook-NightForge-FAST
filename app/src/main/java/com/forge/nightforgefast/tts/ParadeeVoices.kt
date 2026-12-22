@@ -1,5 +1,7 @@
 package com.forge.nightforgefast.tts
 
+import androidx.annotation.StringRes
+import com.forge.nightforgefast.R
 import com.forge.nightforgefast.g2p.SpeechLanguage
 
 /**
@@ -16,18 +18,18 @@ object ParadeeVoices {
         val index: Int,
         val name: String,
         val language: SpeechLanguage,
-        val label: String,
+        @StringRes val labelRes: Int,
     )
 
     val ALL: List<Voice> = listOf(
-        Voice(0, "af_heart", SpeechLanguage.ENGLISH, "US female · flagship"),
-        Voice(1, "bf_isabella", SpeechLanguage.ENGLISH, "UK female"),
-        Voice(2, "am_puck", SpeechLanguage.ENGLISH, "US male · playful"),
-        Voice(3, "bm_fable", SpeechLanguage.ENGLISH, "UK male · warm"),
-        Voice(4, "hf_alpha", SpeechLanguage.HINDI, "Hindi female"),
-        Voice(5, "hm_omega", SpeechLanguage.HINDI, "Hindi male"),
-        Voice(6, "ff_siwis", SpeechLanguage.FRENCH, "French female"),
-        Voice(7, "em_alex", SpeechLanguage.SPANISH, "Spanish male"),
+        Voice(0, "af_heart", SpeechLanguage.ENGLISH, R.string.voice_label_af_heart),
+        Voice(1, "bf_isabella", SpeechLanguage.ENGLISH, R.string.voice_label_bf_isabella),
+        Voice(2, "am_puck", SpeechLanguage.ENGLISH, R.string.voice_label_am_puck),
+        Voice(3, "bm_fable", SpeechLanguage.ENGLISH, R.string.voice_label_bm_fable),
+        Voice(4, "hf_alpha", SpeechLanguage.HINDI, R.string.voice_label_hf_alpha),
+        Voice(5, "hm_omega", SpeechLanguage.HINDI, R.string.voice_label_hm_omega),
+        Voice(6, "ff_siwis", SpeechLanguage.FRENCH, R.string.voice_label_ff_siwis),
+        Voice(7, "em_alex", SpeechLanguage.SPANISH, R.string.voice_label_em_alex),
     )
 
     fun byName(name: String?): Voice = ALL.firstOrNull { it.name == name } ?: ALL[0]

@@ -11,6 +11,8 @@ from Kokoro-82M.
   at 2 threads (RTF 0.073), so a 10-hour audiobook is under an hour of rendering.
 - **Small.** One bundled model, eight voices in four languages, no downloads, no model manager.
 - **Offline by construction.** The app has no `INTERNET` permission at all.
+- **Four interface languages** besides the reading voices: English, हिन्दी, Français,
+  Español (`values-hi/fr/es`), switchable in Settings and followed by TalkBack.
 
 ## How it works
 
@@ -65,8 +67,8 @@ spot on both devices; more threads only add contention.
   English at 99.6% exact in-lexicon.
 - The two UK English voices (`bf_isabella`, `bm_fable`) currently use the US English
   lexicon; British English G2P is not wired yet.
-- The app's own interface text is English only - the language picker selects the
-  **reading** language of the audiobook.
+- The interface is translated into Hindi, French and Spanish; other languages fall
+  back to English. The **reading** language is picked separately, per book.
 - PDFs must contain real text, not scans.
 - Paradee is a distilled 8M model: it is fast and clear, but less expressive than its
   82M teacher.

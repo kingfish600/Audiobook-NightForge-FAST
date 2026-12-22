@@ -35,7 +35,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.forge.nightforgefast.R
 import com.forge.nightforgefast.data.LibraryRepository
 import com.forge.nightforgefast.data.model.Book
 import com.forge.nightforgefast.di.LocalAppContainer
@@ -70,8 +72,8 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
                 onClick = {
                     importLauncher.launch(arrayOf("application/epub+zip", "text/plain", "application/pdf", "application/octet-stream"))
                 },
-                icon = { Icon(Icons.Filled.Add, contentDescription = "Add a book") },
-                text = { Text("Import EPUB / TXT / PDF") },
+                icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.library_add_book_cd)) },
+                text = { Text(stringResource(R.string.library_import_cta)) },
             )
         },
     ) { padding ->
@@ -86,10 +88,10 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
                         Modifier.fillMaxWidth().padding(top = 80.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("No books yet", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.library_empty_title), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Import an EPUB, TXT, or PDF file, then forge it into an audiobook\nright on this phone — fully offline, nothing to set up.",
+                            stringResource(R.string.library_empty_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -111,9 +113,9 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
     pendingDelete?.let { doomed ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete this book?") },
+            title = { Text(stringResource(R.string.library_delete_dialog_title)) },
             text = {
-                Text("“${doomed.title}” and all of its rendered audio will be permanently removed from the device.")
+                Text(stringResource(R.string.library_delete_dialog_body, doomed.title))
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
@@ -133,12 +135,12 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
                         container.library.deleteBook(book.id)
                         kotlinx.coroutines.delay(2_000)          // let the worker finish dying…
                         container.library.deleteBook(book.id)    // …then sweep any zombie files
-                        snackbar.showSnackbar("Deleted “${book.title}”")
+                        snackbar.showSnackbar(context.getString(R.string.library_deleted_snackbar, book.title))
                     }
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { pendingDelete = null }) { Text("Cancel") }
+                androidx.compose.material3.TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -163,13 +165,13 @@ private fun BookCard(book: Book, onClick: () -> Unit, onDelete: () -> Unit) {
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        " ${book.doneCount}/${book.chapters.size}",
+                        stringResource(R.string.library_chapter_progress, book.doneCount, book.chapters.size),
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
             }
             androidx.compose.material3.IconButton(onClick = onDelete) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete book", tint = MaterialTheme.colorScheme.error)
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.library_delete_book_cd), tint = MaterialTheme.colorScheme.error)
             }
             Spacer(Modifier.width(6.dp))
         }
