@@ -1,0 +1,26 @@
+package com.forge.nightforgefast.tts
+
+/**
+ * The synthesis contract the conversion worker and previews use.
+ *
+ * One engine instance stays warm for the life of the process (creating the
+ * native session per utterance is the classic cause of "laggy" TTS).
+ */
+interface SpeechEngine {
+    /** Native output rate of the engine in Hz. */
+    val sampleRate: Int
+
+    val isLoaded: Boolean
+
+    /** Loads the bundled model. Returns null on success, else a human-readable error. */
+    fun load(numThreads: Int = 2): String?
+
+    /**
+     * Synthesizes [text] into mono float PCM at [sampleRate], or null when the
+     * engine is not loaded / inference failed. [speed] 1.0 is normal; > 1 is faster.
+     */
+    fun synthesize(text: String, speed: Float = 1.0f): FloatArray?
+
+    /** Terminal: frees the native session. */
+    fun release()
+}
