@@ -96,7 +96,6 @@
     <string name="settings_language_caption">Cambia los menús y las etiquetas. El idioma del audiolibro se elige para cada libro.</string>
     <string name="settings_engine_title">Motor</string>
     <string name="settings_engine_description">Paradee-8M-v1.3: 8 voces en inglés, hindi, francés y español, 24 kHz, incluido en la app (sin descarga)</string>
-    <string name="settings_release_engine">Liberar memoria del motor</string>
     <string name="settings_synthesis_title">Síntesis</string>
     <string name="settings_threads_label">Hilos de CPU: %1$d</string>
     <string name="settings_threads_description">2 hilos es el punto óptimo en ambos dispositivos medidos (13,6× en tiempo real en una tablet de bajo consumo, 59× en un teléfono Snapdragon 8 Elite); más hilos solo añaden contención.</string>

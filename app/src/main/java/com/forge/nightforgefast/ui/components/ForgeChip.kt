@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
@@ -34,7 +35,7 @@ fun ForgeChip(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        label = { Text(label) },
+        label = { Text(label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
         leadingIcon = if (selected) {
             { Icon(Icons.Filled.Check, contentDescription = null) }
         } else {

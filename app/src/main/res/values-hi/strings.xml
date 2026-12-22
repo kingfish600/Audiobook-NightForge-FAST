@@ -97,7 +97,6 @@
     <string name="settings_language_caption">मेन्यू और लेबल बदलता है। ऑडियोबुक की भाषा हर पुस्तक के लिए अलग चुनी जाती है।</string>
     <string name="settings_engine_title">इंजन</string>
     <string name="settings_engine_description">Paradee-8M-v1.3 - अंग्रेज़ी, हिंदी, फ़्रेंच और स्पैनिश में 8 आवाज़ें, 24 kHz, ऐप के साथ शामिल (कोई डाउनलोड नहीं)</string>
-    <string name="settings_release_engine">इंजन मेमोरी मुक्त करें</string>
     <string name="settings_synthesis_title">संश्लेषण</string>
     <string name="settings_threads_label">CPU थ्रेड: %1$d</string>
     <string name="settings_threads_description">2 थ्रेड दोनों मापे गए डिवाइसों पर सबसे अच्छा संतुलन हैं (कम-शक्ति वाले टैबलेट पर 13.6× रीयलटाइम, Snapdragon 8 Elite फ़ोन पर 59×); ज़्यादा थ्रेड केवल टकराव बढ़ाते हैं।</string>

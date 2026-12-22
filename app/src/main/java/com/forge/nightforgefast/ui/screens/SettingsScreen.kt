@@ -84,10 +84,6 @@ fun SettingsScreen() {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { container.engine.release() }) {
-                    Text(stringResource(R.string.settings_release_engine))
-                }
             }
         }
 
@@ -131,7 +127,10 @@ fun SettingsScreen() {
                 Text(stringResource(R.string.settings_forge_screen_title), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 val forgeScreen by container.settings.forgeScreen.collectAsState()
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     ForgeChip(
                         selected = forgeScreen == "off",
                         onClick = { container.settings.setForgeScreen("off") },
@@ -158,7 +157,10 @@ fun SettingsScreen() {
                 val codec by container.settings.codec.collectAsState()
                 Text(stringResource(R.string.settings_audio_format_title), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     ForgeChip(
                         selected = codec == "opus",
                         onClick = { container.settings.setCodec("opus") },

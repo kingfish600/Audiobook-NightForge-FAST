@@ -109,7 +109,6 @@
     <string name="settings_language_caption">Changes the menus and labels. The audiobook language is picked per book.</string>
     <string name="settings_engine_title">Engine</string>
     <string name="settings_engine_description">Paradee-8M-v1.3 - 8 voices in English, Hindi, French and Spanish, 24 kHz, bundled with the app (no download)</string>
-    <string name="settings_release_engine">Free engine memory</string>
     <string name="settings_synthesis_title">Synthesis</string>
     <string name="settings_threads_label">CPU threads: %1$d</string>
     <string name="settings_threads_description">2 threads is the sweet spot on both measured devices (13.6× realtime on a low-power tablet, 59× on a Snapdragon 8 Elite phone); more threads only add contention.</string>
