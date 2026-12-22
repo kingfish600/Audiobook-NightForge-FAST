@@ -19,3 +19,8 @@ Audiobook NightForge. It builds on these open-source projects:
 No GPL-licensed component (eSpeak NG, sherpa-onnx) is used or shipped.
 Validation-time-only tools (spaCy, misaki, num2words) are listed in
 `scripts/g2p/NOTICE`.
+
+The full Apache License 2.0 text that covers the Apache-2.0 components above is
+included in [`licenses/APACHE-2.0.txt`](licenses/APACHE-2.0.txt). The bundled
+Paradee model is redistributed unmodified as published by its author
+(`onnx/paradee_int8.onnx`, the int8 quantization shipped on Hugging Face).
