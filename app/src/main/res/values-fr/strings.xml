@@ -135,4 +135,9 @@
     <string name="voice_label_ff_siwis">Femme française</string>
     <string name="voice_label_em_alex">Homme espagnol</string>
     <string name="book_voice_locked">La voix et la vitesse sont verrouillées pendant la génération de ce livre.</string>
+    <string name="queue_badge">En file</string>
+    <string name="queue_waiting">En file - démarre quand le livre en cours est terminé.</string>
+    <string name="queue_remove">Retirer de la file</string>
+    <string name="queue_removed_snackbar">Retiré de la file</string>
+    <string name="book_queue_audiobook">"  Mettre en file"</string>
 </resources>

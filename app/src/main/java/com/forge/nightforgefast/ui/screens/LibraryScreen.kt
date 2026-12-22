@@ -41,6 +41,7 @@ import com.forge.nightforgefast.R
 import com.forge.nightforgefast.data.LibraryRepository
 import com.forge.nightforgefast.data.model.Book
 import com.forge.nightforgefast.di.LocalAppContainer
+import com.forge.nightforgefast.ui.queue.rememberWorkState
 import kotlinx.coroutines.launch
 
 @Composable
@@ -102,6 +103,7 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
             items(books, key = { it.id }) { book ->
                 BookCard(
                     book,
+                    queued = rememberWorkState(book.id) == androidx.work.WorkInfo.State.ENQUEUED,
                     onClick = { onOpenBook(book.id) },
                     onDelete = { pendingDelete = book },
                 )
@@ -126,7 +128,7 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
                         // marker blocks late writes from the dying worker, and a
                         // delayed sweep catches anything it recreated mid-teardown.
                         androidx.work.WorkManager.getInstance(context)
-                            .cancelUniqueWork("convert_${book.id}")
+                            .cancelUniqueWork(com.forge.nightforgefast.conversion.ConversionWorker.uniqueName(book.id))
                         val st = container.conversion.state.value
                         if (st is com.forge.nightforgefast.conversion.ConversionState.Running && st.bookId == book.id) {
                             container.conversion.markUiStopped()
@@ -147,7 +149,7 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
 }
 
 @Composable
-private fun BookCard(book: Book, onClick: () -> Unit, onDelete: () -> Unit) {
+private fun BookCard(book: Book, queued: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 14.dp, top = 14.dp, bottom = 14.dp),
@@ -157,6 +159,14 @@ private fun BookCard(book: Book, onClick: () -> Unit, onDelete: () -> Unit) {
                 Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
                 if (book.author.isNotBlank()) {
                     Text(book.author, style = MaterialTheme.typography.bodySmall)
+                }
+                if (queued) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.queue_badge),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

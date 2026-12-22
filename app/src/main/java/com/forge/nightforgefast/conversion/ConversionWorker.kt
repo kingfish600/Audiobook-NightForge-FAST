@@ -389,12 +389,18 @@ class ConversionWorker(
                 )
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniqueWork("convert_$bookId", ExistingWorkPolicy.REPLACE, request)
+                .enqueueUniqueWork(uniqueName(bookId), ExistingWorkPolicy.REPLACE, request)
         }
 
+        /** The WorkManager unique name of one book's render job. */
+        fun uniqueName(bookId: String): String = "convert_$bookId"
+
         fun cancel(context: Context, bookId: String, controller: ConversionController) {
-            controller.cancelRequested = true
-            WorkManager.getInstance(context).cancelUniqueWork("convert_$bookId")
+            // Only the book that is actually rendering may set the stop flag;
+            // removing a queued book must not stop the running one.
+            val running = (controller.state.value as? ConversionState.Running)?.bookId == bookId
+            if (running) controller.cancelRequested = true
+            WorkManager.getInstance(context).cancelUniqueWork(uniqueName(bookId))
         }
     }
 }

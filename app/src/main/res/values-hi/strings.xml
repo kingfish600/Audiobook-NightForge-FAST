@@ -136,4 +136,9 @@
     <string name="voice_label_ff_siwis">फ़्रेंच महिला</string>
     <string name="voice_label_em_alex">स्पेनिश पुरुष</string>
     <string name="book_voice_locked">इस पुस्तक के निर्माण के दौरान आवाज़ और गति लॉक रहती हैं।</string>
+    <string name="queue_badge">कतार में</string>
+    <string name="queue_waiting">कतार में - वर्तमान पुस्तक पूरी होने पर शुरू होगा।</string>
+    <string name="queue_remove">कतार से हटाएँ</string>
+    <string name="queue_removed_snackbar">कतार से हटा दिया</string>
+    <string name="book_queue_audiobook">"  ऑडियोबुक कतार में लगाएँ"</string>
 </resources>

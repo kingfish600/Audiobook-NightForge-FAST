@@ -73,6 +73,8 @@ fun BookDetailScreen(bookId: String?) {
     val running = (conversion as? ConversionState.Running)?.takeIf { it.bookId == book.id }
     val failed = conversion as? ConversionState.Failed
     val runningElsewhere = (conversion as? ConversionState.Running)?.takeIf { it.bookId != book.id }
+    val workState = com.forge.nightforgefast.ui.queue.rememberWorkState(book.id)
+    val queued = workState == androidx.work.WorkInfo.State.ENQUEUED
 
     val snackbar = remember { SnackbarHostState() }
     val snackbarScope = rememberCoroutineScope()
@@ -300,8 +302,26 @@ fun BookDetailScreen(bookId: String?) {
                         else -> {
                             val bookComplete = book.chapters.isNotEmpty() &&
                                 book.chapters.all { it.status == com.forge.nightforgefast.data.model.ChapterStatus.DONE }
+                            if (queued) {
+                                Text(
+                                    stringResource(R.string.queue_waiting),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                OutlinedButton(
+                                    onClick = {
+                                        ConversionWorker.cancel(context, book.id, container.conversion)
+                                        snackbarScope.launch {
+                                            snackbar.showSnackbar(context.getString(R.string.queue_removed_snackbar))
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text(stringResource(R.string.queue_remove)) }
+                                Spacer(Modifier.height(8.dp))
+                            }
                             Button(
-                                enabled = runningElsewhere == null && !bookComplete,
+                                enabled = !bookComplete && !queued,
                                 onClick = {
                                     ConversionWorker.enqueue(context, bookId!!, requireCharging = settings)
                                 if (container.settings.forgeScreen.value == "night") {
@@ -321,6 +341,8 @@ fun BookDetailScreen(bookId: String?) {
                                 Text(
                                     when {
                                         bookComplete -> stringResource(R.string.book_all_chapters_forged)
+                                        queued -> stringResource(R.string.queue_badge)
+                                        runningElsewhere != null -> stringResource(R.string.book_queue_audiobook)
                                         book.doneCount > 0 -> stringResource(R.string.book_continue_forging)
                                         else -> stringResource(R.string.book_forge_audiobook)
                                     }

@@ -135,4 +135,9 @@
     <string name="voice_label_ff_siwis">Mujer francesa</string>
     <string name="voice_label_em_alex">Hombre español</string>
     <string name="book_voice_locked">La voz y la velocidad están bloqueadas mientras se genera este libro.</string>
+    <string name="queue_badge">En cola</string>
+    <string name="queue_waiting">En cola: comienza cuando termine el libro actual.</string>
+    <string name="queue_remove">Quitar de la cola</string>
+    <string name="queue_removed_snackbar">Quitado de la cola</string>
+    <string name="book_queue_audiobook">"  Poner en cola"</string>
 </resources>
