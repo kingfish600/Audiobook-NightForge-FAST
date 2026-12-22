@@ -8,6 +8,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -29,6 +30,7 @@ import com.forge.nightforgefast.util.TextOps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /**
  * Renders a book chapter-by-chapter in the background.
@@ -41,6 +43,21 @@ class ConversionWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.Default) {
+        // Books run one at a time (see RenderGate). A second queued book keeps
+        // its WorkManager entry and retries shortly instead of interleaving.
+        if (!RenderGate.tryAcquire()) {
+            log("another book is rendering - retrying later")
+            return@withContext Result.retry()
+        }
+        try {
+            renderBook()
+        } finally {
+            RenderGate.release()
+        }
+    }
+
+    /** The actual render; only one instance runs at a time (see [RenderGate]). */
+    private suspend fun renderBook(): Result = withContext(Dispatchers.Default) {
         val container = (applicationContext as ForgeApp).container
         val repo = container.library
         val engine = container.engine
@@ -363,6 +380,7 @@ class ConversionWorker(
         fun enqueue(context: Context, bookId: String, requireCharging: Boolean) {
             val request = OneTimeWorkRequestBuilder<ConversionWorker>()
                 .setInputData(workDataOf(KEY_BOOK_ID to bookId))
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.SECONDS)
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiresCharging(requireCharging)
