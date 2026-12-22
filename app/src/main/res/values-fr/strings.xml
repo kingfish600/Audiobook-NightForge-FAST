@@ -154,4 +154,6 @@
     <string name="listen_chapter_line">Chapitre %1$d sur %2$d</string>
     <string name="listen_position">Phrase %1$d sur %2$d · %3$s</string>
     <string name="listen_bar_position">%1$s · %2$s</string>
+    <string name="listen_read_along">Suivre le texte</string>
+    <string name="listen_hide_text">Masquer le texte</string>
 </resources>

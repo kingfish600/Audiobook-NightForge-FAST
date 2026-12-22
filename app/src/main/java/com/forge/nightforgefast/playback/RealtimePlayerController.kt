@@ -62,6 +62,8 @@ class RealtimePlayerController(
         val sentence: Int,
         val charOffset: Int,
         val chapterMs: Long,
+        val generation: Int = 0,
+        val final: Boolean = false,
     )
 
     private data class Position(val chapter: Int, val sentence: Int, val charOffset: Int)
@@ -76,7 +78,22 @@ class RealtimePlayerController(
     private var pieces: Channel<Piece>? = null
     private var producer: Job? = null
     private var consumer: Job? = null
+    private var ticker: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
+
+    /** One written piece and where it starts on the played-samples timeline. */
+    private data class Mark(
+        val startSample: Long,
+        val chapter: Int,
+        val sentence: Int,
+        val charOffset: Int,
+        val chapterMs: Long,
+    )
+
+    private val marks = ArrayDeque<Mark>()
+    private var writtenSamples = 0L
+    private var headBase = 0L
+    private var lastSavedAt = 0L
 
     @Volatile private var generation = 0
     @Volatile private var paused = false
@@ -108,6 +125,7 @@ class RealtimePlayerController(
         // startAt creates the PCM channel, so the consumer must start after it.
         startAt(chapter, sentencesOf(chapter).indexForOffset(offset))
         startConsumer()
+        startPositionTicker()
         if (!paused) track?.play()
         updateUi()
     }
@@ -159,6 +177,13 @@ class RealtimePlayerController(
         startAt(target, 0)
     }
 
+    /** Jumps to [sentence] of [chapter] - used by the read-along text. */
+    fun seekTo(chapter: Int, sentence: Int) {
+        val b = book ?: return
+        if (chapter !in b.chapters.indices) return
+        startAt(chapter, sentence)
+    }
+
     fun stop() {
         savePosition()
         releaseTrack()
@@ -185,6 +210,9 @@ class RealtimePlayerController(
             if (it.playState == AudioTrack.PLAYSTATE_PLAYING) it.pause()
             it.flush()
         }
+        synchronized(marks) { marks.clear() }
+        writtenSamples = 0
+        headBase = track?.playbackHeadPosition?.toLong() ?: 0
         chapterMs = 0
         producer = scope.launch {
             // The engine is shared with forging/previews; loading is idempotent.
@@ -214,7 +242,7 @@ class RealtimePlayerController(
                 val pcm = engine.synthesize(text, speed, voiceIndex) ?: continue
                 val ms = pcm.size * 1000L / engine.sampleRate
                 if (gen != generation) return
-                out.send(Piece(pcm, chapter, i, spans[i].offset, chapterElapsed))
+                out.send(Piece(pcm, chapter, i, spans[i].offset, chapterElapsed, gen))
                 chapterElapsed += ms
             }
             chapter++
@@ -222,10 +250,9 @@ class RealtimePlayerController(
             chapterElapsed = 0
         }
         if (gen == generation) {
-            // End of book: stop at the last position instead of waiting forever.
-            paused = true
-            track?.pause()
-            updateUi()
+            // In-band end marker: the consumer pauses only after the queued
+            // audio has actually been heard.
+            out.send(Piece(FloatArray(0), 0, 0, 0, 0, gen, final = true))
         }
     }
 
@@ -244,12 +271,64 @@ class RealtimePlayerController(
                 } catch (_: kotlinx.coroutines.channels.ClosedReceiveChannelException) {
                     break
                 }
+                if (piece.final) {
+                    while (isActive && piece.generation == generation) {
+                        val head = t.playbackHeadPosition.toLong() - headBase
+                        if (head >= writtenSamples) break
+                        delay(100)
+                    }
+                    if (piece.generation == generation) {
+                        paused = true
+                        track?.pause()
+                        updateUi()
+                    }
+                    continue
+                }
                 while (paused && isActive) delay(50)
-                position = Position(piece.chapter, piece.sentence, piece.charOffset)
                 val written = t.write(piece.pcm, 0, piece.pcm.size, AudioTrack.WRITE_BLOCKING)
                 if (written < 0) break
-                chapterMs = piece.chapterMs + written * 1000L / engine.sampleRate
-                updateUi()
+                synchronized(marks) {
+                    marks.addLast(
+                        Mark(writtenSamples, piece.chapter, piece.sentence, piece.charOffset, piece.chapterMs)
+                    )
+                    writtenSamples += written
+                }
+            }
+        }
+    }
+
+    /**
+     * Follows what is actually being heard: AudioTrack's playback head is
+     * matched against the marks of written pieces, so the read-along highlight
+     * is not seconds ahead of the voice.
+     */
+    private fun startPositionTicker() {
+        ticker?.cancel()
+        ticker = scope.launch {
+            while (isActive) {
+                val t = track
+                if (t == null) break
+                val head = t.playbackHeadPosition.toLong() - headBase
+                val mark = synchronized(marks) {
+                    while (marks.size > 1 && marks[1].startSample <= head) marks.removeFirst()
+                    marks.firstOrNull()
+                }
+                if (mark != null) {
+                    val pos = Position(mark.chapter, mark.sentence, mark.charOffset)
+                    val ms = (mark.chapterMs + (head - mark.startSample).coerceAtLeast(0) * 1000L / engine.sampleRate)
+                        .coerceAtLeast(0)
+                    if (pos != position || ms / 500 != chapterMs / 500) {
+                        position = pos
+                        chapterMs = ms
+                        updateUi()
+                    }
+                    val now = System.currentTimeMillis()
+                    if (!paused && now - lastSavedAt > 10_000) {
+                        lastSavedAt = now
+                        savePosition()
+                    }
+                }
+                delay(250)
             }
         }
     }
@@ -293,6 +372,7 @@ class RealtimePlayerController(
         pieces = null
         producer?.cancel(); producer = null
         consumer?.cancel(); consumer = null
+        ticker?.cancel(); ticker = null
         track?.let {
             runCatching { it.pause() }
             runCatching { it.flush() }

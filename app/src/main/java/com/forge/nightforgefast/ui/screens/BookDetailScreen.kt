@@ -1,5 +1,6 @@
 package com.forge.nightforgefast.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
@@ -43,12 +46,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -277,6 +282,52 @@ fun BookDetailScreen(bookId: String?) {
                             }
                             IconButton(onClick = { container.realtime.skipChapter(1) }) {
                                 Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.listen_next_chapter))
+                            }
+                        }
+                        // Read-along: the chapter text, following the sentence
+                        // that is actually being heard (tap a line to jump).
+                        var readAlong by rememberSaveable { mutableStateOf(false) }
+                        TextButton(onClick = { readAlong = !readAlong }) {
+                            Text(
+                                stringResource(
+                                    if (readAlong) R.string.listen_hide_text else R.string.listen_read_along
+                                )
+                            )
+                        }
+                        if (readAlong) {
+                            val chapterText = book.chapters.getOrNull(listenUi.chapterIndex)?.text.orEmpty()
+                            val spans = remember(chapterText) {
+                                com.forge.nightforgefast.playback.sentenceSpans(chapterText)
+                            }
+                            val readState = rememberLazyListState()
+                            LaunchedEffect(listenUi.sentenceIndex, spans.size) {
+                                if (spans.isNotEmpty()) {
+                                    readState.animateScrollToItem(
+                                        listenUi.sentenceIndex.coerceIn(0, spans.lastIndex)
+                                    )
+                                }
+                            }
+                            LazyColumn(
+                                state = readState,
+                                modifier = Modifier.fillMaxWidth().height(300.dp),
+                            ) {
+                                itemsIndexed(spans) { i, span ->
+                                    val current = i == listenUi.sentenceIndex
+                                    Text(
+                                        span.text,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(
+                                                if (current) MaterialTheme.colorScheme.primaryContainer
+                                                else androidx.compose.ui.graphics.Color.Transparent
+                                            )
+                                            .clickable { container.realtime.seekTo(listenUi.chapterIndex, i) }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                        color = if (current) MaterialTheme.colorScheme.onPrimaryContainer
+                                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
                             }
                         }
                         TextButton(onClick = { container.realtime.stop() }) {

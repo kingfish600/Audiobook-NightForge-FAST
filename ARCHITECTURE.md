@@ -67,7 +67,10 @@ playback/PlayerController  Media3 + preview player
 playback/RealtimePlayerController  live listening: producer coroutine (G2P+Paradee)
                        -> Channel<Piece> -> consumer -> streaming AudioTrack;
                        skips restart the producer, position saved on the Book
-                       (resumeChapter/resumeCharOffset/resumeMs)
+                       (resumeChapter/resumeCharOffset/resumeMs). The heard
+                       position comes from AudioTrack's playback head matched
+                       against marks of written pieces, so the read-along
+                       highlight is not ahead of the voice.
 ui/                    ForgeRoot (nav), LibraryScreen, BookDetailScreen,
                        SettingsScreen, ForgeNightActivity (black overnight screen,
                        own task), MiniPlayer, theme

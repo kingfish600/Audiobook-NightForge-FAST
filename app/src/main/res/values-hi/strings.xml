@@ -155,4 +155,6 @@
     <string name="listen_chapter_line">अध्याय %1$d / %2$d</string>
     <string name="listen_position">वाक्य %1$d / %2$d · %3$s</string>
     <string name="listen_bar_position">%1$s · %2$s</string>
+    <string name="listen_read_along">साथ-साथ पढ़ें</string>
+    <string name="listen_hide_text">टेक्स्ट छिपाएँ</string>
 </resources>

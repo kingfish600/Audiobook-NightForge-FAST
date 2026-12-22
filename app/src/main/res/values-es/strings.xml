@@ -154,4 +154,6 @@
     <string name="listen_chapter_line">Capítulo %1$d de %2$d</string>
     <string name="listen_position">Frase %1$d de %2$d · %3$s</string>
     <string name="listen_bar_position">%1$s · %2$s</string>
+    <string name="listen_read_along">Leer con el texto</string>
+    <string name="listen_hide_text">Ocultar texto</string>
 </resources>
