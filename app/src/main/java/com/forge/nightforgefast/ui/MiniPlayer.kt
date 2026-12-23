@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -34,7 +35,10 @@ fun MiniPlayer(ui: PlayerController.PlayerUi) {
         shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column {
+        // The bar sits in Scaffold's bottom slot, which is not inset-padded by
+        // itself: without this the controls land under the system navigation
+        // bar on devices with 3-button navigation (seen on a Galaxy Z Fold).
+        Column(Modifier.navigationBarsPadding()) {
             Slider(
                 value = if (ui.durationMs > 0) ui.positionMs.toFloat() / ui.durationMs else 0f,
                 onValueChange = { frac -> container.player.seekTo((frac * ui.durationMs).toLong()) },
