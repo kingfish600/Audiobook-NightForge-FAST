@@ -1,10 +1,17 @@
-# NightForge FAST v1.1.0
+# NightForge FAST v1.1.1
 
 Turn EPUB / TXT / PDF ebooks into audiobooks **fully offline** on your Android device.
 No server, no cloud, no account - and the app has no internet permission at all.
 
 Powered by **Paradee-8M-v1.3**, an 8M-parameter speech model distilled from Kokoro-82M,
 running on-device through ONNX Runtime.
+
+## Fixed in v1.1.1
+
+- The bottom player controls (mini-player and the live-listening bar) sat under the
+  system navigation bar on devices using 3-button navigation: audio could be started
+  but not stopped. Both bars are now inset-padded. Reported on a Galaxy Z Fold and
+  verified fixed there.
 
 ## Highlights
 

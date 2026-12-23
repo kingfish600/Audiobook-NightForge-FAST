@@ -16,7 +16,7 @@ from Kokoro-82M.
 
 ## Download
 
-Grab `NightForge-FAST-v1.1.0.apk` from the [Releases](../../releases) page and
+Grab `NightForge-FAST-v1.1.1.apk` from the [Releases](../../releases) page and
 sideload it (arm64, Android 10+). Nothing is downloaded at runtime - the app has
 no internet permission at all.
 
