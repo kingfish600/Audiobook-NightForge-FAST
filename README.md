@@ -21,7 +21,7 @@ sideload it (arm64, Android 10+). Nothing is downloaded at runtime - the app has
 no internet permission at all.
 
 **Beta channel:** test builds are published as pre-releases (currently
-`NightForge-FAST-v1.2.0-beta2.apk`). They install **alongside** the stable app as
+`NightForge-FAST-v1.2.0-beta3.apk`). They install **alongside** the stable app as
 "NightForge FAST Beta" (`com.forge.nightforgefast.beta`) so testers can compare
 both - and can be removed without touching the stable app or its library.
 

@@ -74,7 +74,11 @@ playback/RealtimePlayerController  live listening: producer coroutine (G2P+Parad
                        (resumeChapter/resumeCharOffset/resumeMs). The heard
                        position comes from AudioTrack's playback head matched
                        against marks of written pieces, so the read-along
-                       highlight is not ahead of the voice.
+                       highlight is not ahead of the voice. Voice/speed are
+                       re-read from the Book every sentence; resume() compares
+                       them and restarts the current sentence if they changed
+                       while paused, and the ticker restarts the current
+                       sentence when they change during playback.
 ui/                    ForgeRoot (nav), LibraryScreen, BookDetailScreen,
                        SettingsScreen, ForgeNightActivity (black overnight screen,
                        own task), MiniPlayer, theme

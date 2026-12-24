@@ -46,7 +46,7 @@ its UI flow: same screen/worker shape, new engine.
 | Front | State |
 |---|---|
 | Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
-| Beta app | **v1.2.0-beta2** (versionCode 6), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2). Published as GitHub **pre-release** `v1.2.0-beta2` (`NightForge-FAST-v1.2.0-beta2.apk`); tested on phone |
+| Beta app | **v1.2.0-beta3** (versionCode 7), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3). Published as GitHub **pre-release** `v1.2.0-beta3` (`NightForge-FAST-v1.2.0-beta3.apk`); tested on tablet |
 | Tests | **137 unit tests pass** (`:app:testDebugUnitTest`) |
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
@@ -230,7 +230,15 @@ Two threads is the sweet spot on both; the default setting is 2.
     it: apply `KEY_PARAM_PITCH` with the existing pitch shifter, support rates
     beyond 2x, add a "system voice enabled?" hint / shortcut to TTS settings,
     and test with real reading apps (Moon+ Reader, Speech Central, etc.).
-11. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
+11. **Live listening voice/speed changes (beta3)**: reported bug - pause,
+    change voice, resume kept the old voice. Fixed: `resume()` compares the
+    Book's voice/speed with the values the player was using and restarts the
+    current sentence with the new settings when they differ; `startAt` syncs
+    from the book; the producer re-reads per sentence; the position ticker
+    also restarts the current sentence if voice/speed changes while playing
+    (otherwise the channel's queued sentences delay it). `Log.i("Realtime", ...)`
+    per sentence is the diagnostic for this.
+12. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
     ideas worth taking (pause policy, system TTS) were both implemented in
     beta2. Not portable/useful: OpenCL Kokoro-82M runtime (Paradee 8M is already
     faster on CPU), eSpeak G2P, Rubber Band, native pitch (Paradee has no pitch
@@ -284,6 +292,7 @@ Two threads is the sweet spot on both; the default setting is 2.
 ## 10. Version history (git log)
 
 ```
+v1.2.0-beta3: live listening picks up voice/speed changes on resume / mid-play
 v1.2.0-beta2: pause normalisation (PauseShaper + Settings toggle) and system TTS
  engine (NightForgeTtsService, tts_engine.xml, TtsProbeActivity, manifest);
  9 new unit tests (137 total)

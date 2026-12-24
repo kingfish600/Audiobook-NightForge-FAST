@@ -141,10 +141,19 @@ class RealtimePlayerController(
     }
 
     fun resume() {
-        if (book == null) return
+        val b = book ?: return
+        // Voice/speed can change while listening (the book screen stays
+        // editable). If they did while paused, the buffered audio is still in
+        // the old voice/speed, so restart the sentence being heard with the
+        // new settings instead of un-pausing stale audio.
+        val changed = ParadeeVoices.index(b.voice) != voiceIndex || b.speed != speed
         paused = false
-        track?.play()
-        updateUi()
+        if (changed) {
+            startAt(position.chapter, position.sentence)
+        } else {
+            track?.play()
+            updateUi()
+        }
     }
 
     /** Moves by [delta] sentences (negative = back), across chapter borders. */
@@ -196,8 +205,16 @@ class RealtimePlayerController(
 
     // --------------------------------------------------------------- internals
 
+    /** Picks up a voice/speed chosen in the UI while this book is listening. */
+    private fun syncSettingsFromBook() {
+        val b = book ?: return
+        voiceIndex = ParadeeVoices.index(b.voice)
+        speed = b.speed
+    }
+
     private fun startAt(chapter: Int, sentence: Int) {
         val b = book ?: return
+        syncSettingsFromBook()
         val spans = sentencesOf(chapter)
         val idx = sentence.coerceIn(0, (spans.size - 1).coerceAtLeast(0))
         position = Position(chapter, idx, spans.getOrNull(idx)?.offset ?: 0)
@@ -239,6 +256,11 @@ class RealtimePlayerController(
             for (i in sentence until spans.size) {
                 if (gen != generation) return
                 val text = spans[i].text
+                // Re-read voice/speed for every sentence: a change made while
+                // playing applies from the next sentence (and queued audio of
+                // the old voice is at most the channel depth).
+                syncSettingsFromBook()
+                android.util.Log.i("Realtime", "synth chapter=$chapter sentence=$i voice=$voiceIndex speed=$speed")
                 val pcm = engine.synthesize(text, speed, voiceIndex) ?: continue
                 val ms = pcm.size * 1000L / engine.sampleRate
                 if (gen != generation) return
@@ -308,6 +330,18 @@ class RealtimePlayerController(
             while (isActive) {
                 val t = track
                 if (t == null) break
+                // Voice/speed changed while playing: the channel may hold
+                // several sentences already synthesized in the old voice, so
+                // restart the sentence being heard now instead of waiting.
+                // (While paused, resume() does the same comparison.)
+                val b = book
+                if (b != null && !paused &&
+                    (ParadeeVoices.index(b.voice) != voiceIndex || b.speed != speed)
+                ) {
+                    startAt(position.chapter, position.sentence)
+                    delay(250)
+                    continue
+                }
                 val head = t.playbackHeadPosition.toLong() - headBase
                 val mark = synchronized(marks) {
                     while (marks.size > 1 && marks[1].startSample <= head) marks.removeFirst()

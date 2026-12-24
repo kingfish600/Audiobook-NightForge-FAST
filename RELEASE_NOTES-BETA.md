@@ -1,9 +1,30 @@
-# NightForge FAST v1.2.0-beta2 — test build
+# NightForge FAST v1.2.0-beta3 — test build
 
 Two prototypes from the r/tts [SC Kokoro thread](https://www.reddit.com/r/tts/comments/1yn6z00/) idea review:
-**natural pauses** and a **system-wide TTS engine**. Installs **alongside** the
-stable NightForge FAST app as "NightForge FAST Beta"
-(`com.forge.nightforgefast.beta`); your stable app and library are untouched.
+**natural pauses** and a **system-wide TTS engine**, plus a live-listening fix in
+beta3. Installs **alongside** the stable NightForge FAST app as
+"NightForge FAST Beta" (`com.forge.nightforgefast.beta`); your stable app and
+library are untouched.
+
+## Fixed in beta3 — change voice or speed while live listening
+
+Previously the live player captured the voice and speed only when listening
+started, so pausing, picking another voice and pressing play kept the old voice
+(and a mid-playback change waited for the few sentences already queued).
+
+- **Pause → change voice/speed → play**: the sentence you were on restarts from
+  its beginning with the new voice/speed.
+- **Change voice/speed while playing**: the current sentence restarts with the
+  new voice/speed straight away.
+- Skipping a sentence/chapter or tapping a read-along line after changing the
+  voice also uses the new voice.
+- Verified on the tablet: after pausing and choosing `bf_isabella`, synthesis
+  logged `voice=1`; choosing `am_puck` mid-playback restarted the current
+  sentence with `voice=2`; changing the speed slider to 1.56x while paused
+  restarted synthesis at `speed=1.556`; the on-screen sentence position stayed
+  in sync throughout.
+
+Everything from beta2 is still included:
 
 ## 1. Natural pauses (pause normalisation)
 
