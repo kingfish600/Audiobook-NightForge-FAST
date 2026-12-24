@@ -163,4 +163,7 @@
     <string name="settings_prosody_on">Sentence-start pitch easing: %1$.1f semitones down</string>
     <string name="settings_prosody_off">Sentence-start pitch easing: off</string>
     <string name="settings_prosody_description">Every sentence starts from the same rising inflection because the model restarts for each one. This lowers the first 160 ms of each sentence and slides back to normal pitch. 0 turns it off. Suggested by r/tts listeners - please test and report.</string>
+    <string name="settings_pauses_label">Trim pauses between sentences</string>
+    <string name="settings_pauses_description">The model leaves about 0.3 s of silence before and 0.5 s after every sentence. This trims that dead air and inserts a punctuation-sized pause instead: about 0.4 s at a full stop, less at commas and dashes. Applies to live listening and future renders.</string>
+    <string name="settings_system_voice_note">Also works as an Android system voice. Enable this app in Settings → Text-to-speech output and other reading apps can use its voices too.</string>
 </resources>

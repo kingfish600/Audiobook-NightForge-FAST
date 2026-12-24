@@ -51,7 +51,9 @@ g2p/                   text -> Paradee phonemes, four languages:
                        OovG2P              Paradee g2p.onnx (CTC), per-language token
                        PhonemeSet          stress/feature helpers
                        G2PAssets           assets/g2p/* loading
-tts/                   SpeechEngine         interface (sampleRate/load/synthesize/release)
+tts/                   NightForgeTtsService Android system TTS engine (onSynthesizeText;
+                                            sentence-split, streams PCM16 to the callback)
+                       SpeechEngine         interface (sampleRate/load/synthesize/release)
                        ParadeeEngine        ORT session, asset copy + sha256 cache,
                                             optional `voice` input, synchronized inference;
                                             picks the G2P language from the voice
@@ -63,6 +65,7 @@ conversion/            ConversionController StateFlow<ConversionState>
                                             thread to URGENT_AUDIO; holds wake locks
 audio/                 AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps,
                        ProsodyShaper (sentence-start pitch easing, see below),
+                       PauseShaper (trim dead air + punctuation pauses, below),
                        BookExporter, M4bExporter (+ Nero chpl chapter atom)
 playback/PlayerController  Media3 + preview player
 playback/RealtimePlayerController  live listening: producer coroutine (G2P+Paradee)
@@ -94,6 +97,30 @@ Measured on the beta: −1.56 semitones over the speech onset, 0.00 after the
 ramp. Forge passes `easeStart = false` for hard-split continuations of one
 oversized sentence (`TextOps.endsSentence`); every live-listening sentence is
 eased.
+
+## Pause normalisation (beta experiment)
+
+Paradee prepends ~0.3 s and appends ~0.5 s of silence to every utterance, so
+joining sentences gave ~0.8 s gaps whatever the punctuation. `PauseShaper`
+trims the lead to 40 ms and replaces the tail with a punctuation-sized pause:
+`.`/`!`/`?`/`।` 400 ms, `…` 450, `;` 280, `:` 260, `—` 200, `,` 140, none 120.
+The gap between two shaped pieces is `tail + next head = pauseAfterMs(text)`.
+Switch in Settings (`pauseShaping`, default on). Applied in the engine after
+pitch easing, so live listening, forging, previews and system TTS all share it.
+
+## System TTS engine (`NightForgeTtsService`)
+
+Declared in the manifest with action `android.intent.action.TTS_SERVICE`, the
+`DEFAULT` category and `android.permission.BIND_TEXT_TO_SPEECH_ENGINE` (AOSP
+`TtsEngines` skips engines without the permission; `TextToSpeech` queries with
+`MATCH_DEFAULT_ONLY`, so the category is required too). Voices map 1:1 to
+`ParadeeVoices` with US/UK/HI/FR/ES locales. `onSynthesizeText` is
+**synchronous** on the framework's synthesis thread: the callback is invalid
+once the method returns (an async worker gets `start() == -1`), so it splits the
+text with `TextOps.sentences`, streams each sentence's shaped PCM16 to the
+callback in `getMaxBufferSize()` blocks and calls `done()`. `speechRate`
+100→1.0x clamped 0.5–2.0x; pitch ignored. `probe/TtsProbeActivity` exercises it
+through the public `TextToSpeech` API with an explicit engine package.
 
 ## Beta channel
 

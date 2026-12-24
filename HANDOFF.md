@@ -40,14 +40,14 @@ its UI flow: same screen/worker shape, new engine.
 
 ## 3. Current state ← START HERE
 
-**Stable v1.1.1 is published; beta v1.2.0-beta1 is built and installed on the
-tablet (test channel from r/tts feedback).** No blocking work.
+**Stable v1.1.1 is published; beta v1.2.0-beta2 is the current test channel
+(r/tts feedback experiments).** No blocking work.
 
 | Front | State |
 |---|---|
 | Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
-| Beta app | **v1.2.0-beta1** (versionCode 5), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds sentence-start pitch easing + Settings slider. Published as GitHub **pre-release** `v1.2.0-beta1` (APK `NightForge-FAST-v1.2.0-beta1.apk`); installed and tested on the tablet |
-| Tests | **128 unit tests pass** (`:app:testDebugUnitTest`) |
+| Beta app | **v1.2.0-beta2** (versionCode 6), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2). Published as GitHub **pre-release** `v1.2.0-beta2` (`NightForge-FAST-v1.2.0-beta2.apk`); tested on phone |
+| Tests | **137 unit tests pass** (`:app:testDebugUnitTest`) |
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
 | Signing | Dedicated release key `tools/keys/nightforge-fast-release.jks` (password in `nightforge-fast-release-CREDENTIALS.txt` beside it); `keystore.properties` points to it and is gitignored. Both channels are signed with it |
@@ -210,14 +210,31 @@ Two threads is the sweet spot on both; the default setting is 2.
    attaching `NightForge-FAST-v1.2.0-beta1.apk` (token needed; mark "pre-release").
    F-Droid can follow later - see `F-DROID.md` for the checklist and draft metadata.
 
-8. **r/tts feedback (in progress)**: listeners reported every sentence starts
-   with a rising inflection (per-sentence model reset). Implemented the suggested
+8. **r/tts feedback (beta2)**: listeners reported every sentence starts with a
+   rising inflection (per-sentence model reset). Implemented the suggested
    workaround: `ProsodyShaper` lowers the first 160 ms of each utterance by 1.5
    semitones (slider 0-3 in Settings, 0 = off), sliding back over 70 ms. Measured
-   on the beta: -1.56 st at the speech onset, 0.00 after the ramp. Beta is ready
-   for testers; if they report artefacts, tune `DEFAULT_SEMITONES` / onset or
-   replace the granular shifter with a better one. The other feedback item ("the
-   fall at the end") is natural sentence-final intonation and was not changed.
+   on the beta: -1.56 st at the speech onset, 0.00 after the ramp. If testers
+   report artefacts, tune `DEFAULT_SEMITONES` / onset or replace the granular
+   shifter with a better one.
+9. **Pause normalisation (beta2)**: `PauseShaper` trims the model's ~0.3 s lead
+   and ~0.5 s tail per sentence to a 40 ms head + punctuation-sized pause
+   (400 ms sentence, 280 `;`, 260 `:`, 200 dash, 140 `,`, 120 default); toggle
+   `pauseShaping` in Settings (default on). Measured: probe 4.425 s -> 4.026 s,
+   lead 0.313 -> 0.040 s, tail 0.489 -> 0.360 s; system TTS probe had a 400 ms
+   sentence gap. Tune constants in `PauseShaper` if testers find pacing off
+   (the model's own in-sentence comma pause can be ~340 ms and is not changed).
+10. **Android system TTS engine (beta2)**: `tts/NightForgeTtsService` +
+    `res/xml/tts_engine.xml`; 8 voices; rate mapped 100->1.0x clamped 0.5-2.0x;
+    pitch ignored. See gotcha #11 before changing it. Next steps if testers like
+    it: apply `KEY_PARAM_PITCH` with the existing pitch shifter, support rates
+    beyond 2x, add a "system voice enabled?" hint / shortcut to TTS settings,
+    and test with real reading apps (Moon+ Reader, Speech Central, etc.).
+11. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
+    ideas worth taking (pause policy, system TTS) were both implemented in
+    beta2. Not portable/useful: OpenCL Kokoro-82M runtime (Paradee 8M is already
+    faster on CPU), eSpeak G2P, Rubber Band, native pitch (Paradee has no pitch
+    input).
 
 ## 9. Gotchas that already cost time
 
@@ -247,15 +264,34 @@ Two threads is the sweet spot on both; the default setting is 2.
     the whole `am start` command in one extra quote (or use `\ ` escapes) so
     `am` receives the text as one argument. Symptom: probe rendered 1.0 s
     instead of 4.4 s.
+11. **System TTS engine gotchas** (all three were real failures on 2026-12-24):
+    - The `TTS_SERVICE` intent filter needs `<category android:name="android.intent.category.DEFAULT"/>`
+      and the service must declare `android:permission="android.permission.BIND_TEXT_TO_SPEECH_ENGINE"`.
+      Without the category `TextToSpeech.getEngines()` (query with MATCH_DEFAULT_ONLY)
+      misses the engine; without the permission AOSP `TtsEngines` skips it. Symptom:
+      probe silently binds Google TTS (473 voices) instead of ours (8).
+    - `onSynthesizeText` must be **synchronous**: the callback is invalid after the
+      method returns. Doing synthesis on an executor thread made `callback.start()`
+      return -1 and the utterance hung forever (probe stuck on "synth start", 0-byte WAV).
+      The framework already calls it on its own synthesis thread.
+    - Phone logcat is unreadable for app logs on Android 16; write probe/service
+      diagnostics to `Android/data/<pkg>/files/probe/*.txt` and pull them.
+12. `TextToSpeech(context, listener, packageName)` in a probe: pass `packageName`
+    so the same probe works for stable and `.beta`; on Android 16 it goes through
+    the system TextToSpeechManager session (`dumpsys activity services <pkg>`
+    shows the binding from `system`).
 
 ## 10. Version history (git log)
 
 ```
+v1.2.0-beta2: pause normalisation (PauseShaper + Settings toggle) and system TTS
+ engine (NightForgeTtsService, tts_engine.xml, TtsProbeActivity, manifest);
+ 9 new unit tests (137 total)
+v1.2.0-beta1: sentence-start pitch easing (ProsodyShaper) + Settings slider +
+ separate beta channel build type + 14 new unit tests (128 total)
 885c71a Release v1.1.1: nav-bar inset fix notes and download link
 eb2469d fix: bottom player controls were under the system navigation bar on 3-button-nav devices
 ...
 (cb1fd40..885c71a: v1.0.0 rename, prosody pause port, 8 voices + language picker,
  v1.1.1 nav-bar fix, GitHub publishing, release prep)
-v1.2.0-beta1 (this change): sentence-start pitch easing (ProsodyShaper) + Settings
- slider + separate beta channel build type + 14 new unit tests (128 total)
 ```

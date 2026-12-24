@@ -1,47 +1,77 @@
-# NightForge FAST v1.2.0-beta1 — test build
+# NightForge FAST v1.2.0-beta2 — test build
 
-**This is a beta test build.** It installs **alongside** the stable app as
-"NightForge FAST Beta" (`com.forge.nightforgefast.beta`), so your stable app and
-its library are untouched. Delete the Beta app at any time to remove it.
+Two prototypes from the r/tts [SC Kokoro thread](https://www.reddit.com/r/tts/comments/1yn6z00/) idea review:
+**natural pauses** and a **system-wide TTS engine**. Installs **alongside** the
+stable NightForge FAST app as "NightForge FAST Beta"
+(`com.forge.nightforgefast.beta`); your stable app and library are untouched.
 
-## What's new to test: sentence-start pitch easing
+## 1. Natural pauses (pause normalisation)
 
-Thanks to the r/tts listeners who reported that every sentence starts with a
-small rising inflection and ends with a fall (after an hour it becomes hard not
-to notice). The cause is that the model is called once per sentence, so every
-call restarts from the same average start-of-utterance contour. The model has no
-pitch-conditioning input, so this beta applies the workaround suggested by
-`oddadmix-real`: **the first 160 ms of each sentence is lowered by 1.5 semitones
-and slides back to normal pitch over the next 70 ms.**
+Paradee leaves roughly **0.3 s of silence before** and **0.5 s after** every
+sentence it synthesizes. Live listening joins sentences back to back, so every
+sentence used to get a ~0.8 s gap regardless of punctuation (same at forge chunk
+boundaries). Now each utterance is trimmed to a short 40 ms lead and ends with a
+pause that matches its punctuation:
 
-- New setting in **Settings → Synthesis → "Sentence-start pitch easing"**:
-  slider from **0 (off) to 3 semitones** in 0.5 steps, default **1.5**.
-  Changes take effect immediately on the next sentence / next render.
-- Covers both **live listening** and **forged chapters**.
-- On-device measurement with the model probe: the speech onset in this build is
-  **-1.56 semitones** below v1.1.1 while audio after the ramp is identical
-  (+0.00 st), so the effect is real and localized to the sentence start.
-- The paragraph-break / abbreviation-aware pauses from v1.1.1 are unchanged;
-  the model's natural ~300 ms lead-in silence between sentences is unchanged.
+| End of sentence | Gap before the next sentence |
+|---|---|
+| `.` `!` `?` `。` `！` `？` `।` `؟` | **400 ms** |
+| `…` | 450 ms |
+| `;` | 280 ms |
+| `:` | 260 ms |
+| `—` / `–` | 200 ms |
+| `,` | 140 ms |
+| no punctuation (mid-sentence split) | 120 ms |
 
-## Suggested test
+Trailing quotes/brackets are looked through (`"Go."` still gets a full stop
+pause) and abbreviations are not treated as sentence ends (`Mr.` gets the short
+gap). The speech samples themselves are untouched; a tiny fade at the quiet cut
+edges avoids clicks.
 
-1. Install this APK next to the stable app.
-2. Import a book or two, pick a voice (English, Hindi, French or Spanish).
-3. Listen live for a few minutes. Compare **1.5** (default) against **0 (off)**
-   and against **2.0–2.5** using the slider in Settings — the new value applies
-   from the next sentence, so you can A/B without reinstalling.
-4. Also try a forged chapter (Forge audiobook) — should sound the same as live.
-5. Report back: does the rise at sentence starts become less noticeable? Any
-   warbling, chorus, or other artefact during the first ~0.2 s of sentences?
-   Which semitone setting sounds most natural to you, and with which voice?
+- Settings → Synthesis → **"Trim pauses between sentences"** (on by default)
+  turns it off to compare; changes apply to live listening immediately and to
+  the next render.
+- Measured with the engine probe on a phone (same sentence):
+  before: 0.313 s lead, 0.489 s trail, 4.425 s total →
+  beta2: **0.040 s lead, 0.360 s trail, 4.026 s total**.
 
-## Also in this build (already in stable v1.1.1)
+## 2. Android system TTS engine
 
-- Bottom player controls stay above the system navigation bar on 3-button-nav
-  devices (Galaxy Z Fold fix).
-- Everything from v1.1.0: 8 voices / 4 languages, language picker, translated UI,
-  live listening with read-along and saved position, sequential render queue,
-  chaptered export and `.m4b`.
+NightForge FAST Beta now registers as an Android system text-to-speech engine.
+Enable it under **Settings → System → Languages & input → Text-to-speech
+output** (some phones: Settings → Accessibility → Text-to-speech), pick
+**NightForge FAST Beta** as the preferred engine, then any reading app can use
+its 8 voices (`af_heart`, `bf_isabella`, `am_puck`, `bm_fable`, `hf_alpha`,
+`hm_omega`, `ff_siwis`, `em_alex`).
+
+- Text is split into sentences the same way as live listening, so each sentence
+  gets its own punctuation pause and sentence-start pitch easing.
+- `speechRate` 100 = normal; 50–200% mapped onto the model speed (clamped
+  0.5–2.0×). **Pitch is not applied yet** (`KEY_PARAM_PITCH` is ignored; the
+  model has no pitch input).
+- Works offline like the rest of the app; voices show up as non-network voices.
+- Verified with a probe: `TextToSpeech.getEngines()` lists
+  `com.forge.nightforgefast.beta`, 8 voices returned, `synthesizeToFile()`
+  produced 6.53 s at 24 kHz mono with the expected 400 ms sentence gap.
+
+## Also in this build (from beta1 / stable v1.1.1)
+
+- Sentence-start pitch easing (default 1.5 semitones, slider 0–3 in Settings).
+- Live listening + read-along + saved position; 8 voices / 4 languages;
+  translated UI; sequential render queue; chaptered export and `.m4b`;
+  bottom-bar nav-inset fix.
+
+## What to test
+
+1. **Pauses**: listen live and compare "Trim pauses between sentences" on vs
+   off; try commas, semicolons, dashes, quotes/abbreviations in a text; forge a
+   couple of chapters and listen. Does the pacing feel natural and consistent?
+2. **System voice**: enable NightForge FAST Beta as the system TTS engine, then
+   in any reading app (or Android's "Listen to an example" / speaker preview)
+   pick the engine, pick a voice, and listen. Try English, Hindi, French and
+   Spanish text; try the app's speed control. Report what works and what
+   doesn't.
+3. Anything odd (clicks, clipped words, missing first syllable, stalls) —
+   tell us the device, voice, text and setting.
 
 Source: https://github.com/kingfish600/Audiobook-NightForge-FAST

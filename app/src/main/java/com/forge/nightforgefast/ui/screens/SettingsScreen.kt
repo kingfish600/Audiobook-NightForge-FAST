@@ -84,6 +84,12 @@ fun SettingsScreen() {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.settings_system_voice_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
@@ -138,6 +144,18 @@ fun SettingsScreen() {
                     },
                     valueRange = 0f..3f,
                     steps = 5,
+                )
+
+                val pauseShaping by container.settings.pauseShaping.collectAsState()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = pauseShaping, onCheckedChange = { container.settings.setPauseShaping(it) })
+                    Spacer(Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.settings_pauses_label))
+                }
+                Text(
+                    stringResource(R.string.settings_pauses_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {

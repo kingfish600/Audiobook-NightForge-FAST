@@ -159,4 +159,7 @@
     <string name="settings_prosody_on">Atenuación de tono al inicio de frase: %1$.1f semitonos más grave</string>
     <string name="settings_prosody_off">Atenuación de tono al inicio de frase: desactivada</string>
     <string name="settings_prosody_description">Cada frase se sintetiza por separado, así que todas parten de la misma subida inicial. Esto baja los primeros 160 ms de cada frase y vuelve al tono normal. 0 la desactiva. Sugerido por oyentes de r/tts: pruébalo y cuéntanos.</string>
+    <string name="settings_pauses_label">Recortar las pausas entre frases</string>
+    <string name="settings_pauses_description">El modelo deja unos 0,3 s de silencio antes y 0,5 s después de cada frase. Esto elimina ese aire muerto e inserta una pausa según la puntuación: unos 0,4 s en un punto, menos en comas y guiones. Se aplica a la escucha en vivo y a los próximos renderizados.</string>
+    <string name="settings_system_voice_note">También funciona como voz del sistema Android. Activa esta app en Ajustes → Salida de texto a voz y otras apps de lectura podrán usar sus voces.</string>
 </resources>

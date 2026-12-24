@@ -159,4 +159,7 @@
     <string name="settings_prosody_on">Atténuation de hauteur en début de phrase : %1$.1f demi-tons plus bas</string>
     <string name="settings_prosody_off">Atténuation de hauteur en début de phrase : désactivée</string>
     <string name="settings_prosody_description">Chaque phrase est synthétisée séparément et repart donc de la même inflexion montante. Ceci abaisse les 160 premiers ms de chaque phrase puis revient à la hauteur normale. 0 désactive l\'option. Suggéré par des auditeurs de r/tts - testez et faites-nous un retour.</string>
+    <string name="settings_pauses_label">Réduire les silences entre les phrases</string>
+    <string name="settings_pauses_description">Le modèle laisse environ 0,3 s de silence avant et 0,5 s après chaque phrase. Ceci retire ce vide et insère une pause selon la ponctuation : environ 0,4 s à un point, moins aux virgules et tirets. S\'applique à l\'écoute en direct et aux futurs rendus.</string>
+    <string name="settings_system_voice_note">Fonctionne aussi comme voix système Android. Activez cette app dans Paramètres → Sortie synthèse vocale, puis d\'autres applis de lecture pourront utiliser ses voix.</string>
 </resources>

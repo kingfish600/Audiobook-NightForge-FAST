@@ -160,4 +160,7 @@
     <string name="settings_prosody_on">वाक्य-आरंभ पिच ईज़िंग: %1$.1f सेमीटोन नीचे</string>
     <string name="settings_prosody_off">वाक्य-आरंभ पिच ईज़िंग: बंद</string>
     <string name="settings_prosody_description">हर वाक्य अलग से बनता है, इसलिए हर बार वही ऊपर उठता स्वर लौटता है। यह हर वाक्य के पहले 160 मि.से. की पिच नीचे करके सामान्य पर लौटाता है। 0 = बंद। r/tts श्रोताओं का सुझाव - कृपया जाँचकर बताएँ।</string>
+    <string name="settings_pauses_label">वाक्यों के बीच रुकावटें छोटी करें</string>
+    <string name="settings_pauses_description">मॉडल हर वाक्य से पहले लगभग 0.3 से. और बाद में 0.5 से. की चुप्पी छोड़ता है। यह उस खाली समय को हटाकर विराम-चिह्न के अनुसार ठहराव डालता है: पूर्ण विराम पर लगभग 0.4 से., अल्पविराम और डैश पर कम। लाइव सुनने और आगे के रेंडर पर लागू।</string>
+    <string name="settings_system_voice_note">Android सिस्टम आवाज़ के रूप में भी काम करता है। Settings → Text-to-speech output में इस ऐप को चालू करें, फिर दूसरे पढ़ने वाले ऐप भी इसकी आवाज़ें इस्तेमाल कर सकते हैं।</string>
 </resources>

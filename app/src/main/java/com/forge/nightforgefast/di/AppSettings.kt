@@ -40,6 +40,16 @@ class AppSettings(context: Context) {
     )
     val prosodySemitones: StateFlow<Float> = _prosodySemitones.asStateFlow()
 
+    // Trim the model's dead air around sentences and insert punctuation-sized
+    // pauses instead (see PauseShaper). Default on for the beta.
+    private val _pauseShaping = MutableStateFlow(prefs.getBoolean(KEY_PAUSE_SHAPING, true))
+    val pauseShaping: StateFlow<Boolean> = _pauseShaping.asStateFlow()
+
+    fun setPauseShaping(v: Boolean) {
+        prefs.edit().putBoolean(KEY_PAUSE_SHAPING, v).apply()
+        _pauseShaping.value = v
+    }
+
     fun setProsodySemitones(v: Float) {
         val clamped = if (v.isNaN()) 0f
         else v.coerceIn(0f, com.forge.nightforgefast.audio.ProsodyShaper.MAX_SEMITONES)
@@ -89,6 +99,7 @@ class AppSettings(context: Context) {
         const val KEY_CHARGING = "require_charging"
         const val KEY_SEGMENT = "segment_chars"
         const val KEY_PROSODY = "prosody_semitones"
+        const val KEY_PAUSE_SHAPING = "pause_shaping"
         const val KEY_CODEC = "audio_codec"
         const val KEY_EXPORT_TREE = "export_tree_uri"
         const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"   // legacy boolean, migrated

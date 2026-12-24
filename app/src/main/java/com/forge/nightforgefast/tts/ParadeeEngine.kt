@@ -5,6 +5,7 @@ import android.util.Log
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import com.forge.nightforgefast.audio.PauseShaper
 import com.forge.nightforgefast.audio.ProsodyShaper
 import com.forge.nightforgefast.di.AppSettings
 import com.forge.nightforgefast.g2p.Phonemizer
@@ -109,10 +110,18 @@ class ParadeeEngine(
         // with the same rising onset, so lower the first ~160 ms of a new
         // sentence and slide back to normal. 0 in Settings turns it off.
         val semitones = if (easeStart) settings.prosodySemitones.value else 0f
-        return if (semitones > 0f) {
+        val eased = if (semitones > 0f) {
             ProsodyShaper.easeStart(utterance, modelConfig.sampleRate, semitones)
         } else {
             utterance
+        }
+        // Pause normalisation (r/tts-inspired): trim the ~0.3 s lead-in and
+        // ~0.5 s tail the model adds to every call, and end each utterance with
+        // a pause sized to its punctuation (see PauseShaper).
+        return if (settings.pauseShaping.value) {
+            PauseShaper.shape(eased, modelConfig.sampleRate, text)
+        } else {
+            eased
         }
     }
 

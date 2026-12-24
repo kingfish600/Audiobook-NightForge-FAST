@@ -20,8 +20,8 @@ Grab `NightForge-FAST-v1.1.1.apk` from the [Releases](../../releases) page and
 sideload it (arm64, Android 10+). Nothing is downloaded at runtime - the app has
 no internet permission at all.
 
-**Beta channel:** test builds are published as pre-releases (e.g.
-`NightForge-FAST-v1.2.0-beta1.apk`). They install **alongside** the stable app as
+**Beta channel:** test builds are published as pre-releases (currently
+`NightForge-FAST-v1.2.0-beta2.apk`). They install **alongside** the stable app as
 "NightForge FAST Beta" (`com.forge.nightforgefast.beta`) so testers can compare
 both - and can be removed without touching the stable app or its library.
 
@@ -43,6 +43,14 @@ both - and can be removed without touching the stable app or its library.
    every sentence restarts with a small rising inflection; the first 160 ms of
    each sentence can be lowered by 0-3 semitones (default 1.5) and slide back to
    normal pitch. Adjustable in Settings, 0 turns it off.
+7. **Natural pauses** (beta): the model leaves ~0.3 s lead-in and ~0.5 s tail
+   around every sentence; that dead air is trimmed to a 40 ms head and replaced
+   with a punctuation-sized pause (400 ms at a full stop, less at `; : — ,`).
+   Toggle in Settings.
+8. **System TTS engine** (beta): enable this app under Android Settings →
+   Text-to-speech output and other reading apps can use its 8 voices too; each
+   sentence gets the same pauses and pitch easing, at the system's speech rate
+   (0.5-2x). Pitch requests are not applied yet.
 
 ## What replaced sherpa
 
