@@ -46,7 +46,7 @@ tablet (test channel from r/tts feedback).** No blocking work.
 | Front | State |
 |---|---|
 | Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
-| Beta app | **v1.2.0-beta1** (versionCode 5), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds sentence-start pitch easing + Settings slider. Built, installed and tested on the tablet (not yet published as a GitHub pre-release at last edit) |
+| Beta app | **v1.2.0-beta1** (versionCode 5), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds sentence-start pitch easing + Settings slider. Published as GitHub **pre-release** `v1.2.0-beta1` (APK `NightForge-FAST-v1.2.0-beta1.apk`); installed and tested on the tablet |
 | Tests | **128 unit tests pass** (`:app:testDebugUnitTest`) |
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
