@@ -118,6 +118,28 @@ fun SettingsScreen() {
                     valueRange = 160f..720f,
                     steps = 13,
                 )
+
+                // Beta experiment from r/tts feedback: each sentence restarts the
+                // model with a rising onset; lower the start by a semitone or two.
+                val pitchEase by container.settings.prosodySemitones.collectAsState()
+                Text(
+                    if (pitchEase > 0f) stringResource(R.string.settings_prosody_on, pitchEase)
+                    else stringResource(R.string.settings_prosody_off),
+                )
+                Text(
+                    stringResource(R.string.settings_prosody_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Slider(
+                    value = pitchEase,
+                    onValueChange = {
+                        container.settings.setProsodySemitones(kotlin.math.round(it * 2f) / 2f)
+                    },
+                    valueRange = 0f..3f,
+                    steps = 5,
+                )
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = charging, onCheckedChange = { container.settings.setRequireCharging(it) })
                     Spacer(Modifier.padding(start = 8.dp))

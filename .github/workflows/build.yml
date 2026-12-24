@@ -44,8 +44,13 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Build beta APK
+        run: ./gradlew :app:assembleBeta --no-daemon
+
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: nightforge-fast-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: nightforge-fast-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/beta/*.apk

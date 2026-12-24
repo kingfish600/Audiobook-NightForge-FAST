@@ -7,6 +7,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.forge.nightforgefast.audio.AacChapterWriter
 import com.forge.nightforgefast.audio.Wav
+import com.forge.nightforgefast.di.AppSettings
 import com.forge.nightforgefast.g2p.MisakiG2P
 import com.forge.nightforgefast.tts.ParadeeEngine
 import com.forge.nightforgefast.util.TextOps
@@ -53,7 +54,7 @@ class EngineProbeActivity : Activity() {
             val startedAt = System.nanoTime()
             try {
                 val g2p = MisakiG2P(applicationContext)
-                val engine = ParadeeEngine(applicationContext, g2p)
+                val engine = ParadeeEngine(applicationContext, g2p, AppSettings(applicationContext))
                 line("load: ${engine.load(threads) ?: "ok"}  threads=$threads")
                 line("sampleRate=${engine.sampleRate}")
 

@@ -16,8 +16,8 @@ android {
         applicationId = "com.forge.nightforgefast"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.1"
+        versionCode = 5
+        versionName = "1.2.0"
 
         // RedMagic 10S Pro and effectively all modern devices are arm64.
         // Add "x86_64" here if you want emulator support (requires matching .so files).
@@ -68,6 +68,18 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+
+        // Test channel: same release build, installed side by side with stable as
+        // "NightForge FAST Beta" (applicationId ...fast.beta). Used to try
+        // experimental changes with testers without touching stable installs.
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta1"
+            if (ksProps.getProperty("storeFile") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {

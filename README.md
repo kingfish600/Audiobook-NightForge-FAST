@@ -20,6 +20,11 @@ Grab `NightForge-FAST-v1.1.1.apk` from the [Releases](../../releases) page and
 sideload it (arm64, Android 10+). Nothing is downloaded at runtime - the app has
 no internet permission at all.
 
+**Beta channel:** test builds are published as pre-releases (e.g.
+`NightForge-FAST-v1.2.0-beta1.apk`). They install **alongside** the stable app as
+"NightForge FAST Beta" (`com.forge.nightforgefast.beta`) so testers can compare
+both - and can be removed without touching the stable app or its library.
+
 ## How it works
 
 1. **Import** an EPUB, TXT or PDF (system file picker; PDFs must be born-digital text).
@@ -34,6 +39,10 @@ no internet permission at all.
 5. Or **listen live** without forging: the book is synthesized sentence by sentence
    while it plays, with skip controls and a saved position per book that survives
    app restarts.
+6. **Sentence-start pitch easing** (beta): the model is called per sentence, so
+   every sentence restarts with a small rising inflection; the first 160 ms of
+   each sentence can be lowered by 0-3 semitones (default 1.5) and slide back to
+   normal pitch. Adjustable in Settings, 0 turns it off.
 
 ## What replaced sherpa
 
@@ -50,6 +59,7 @@ See [BUILDING.md](BUILDING.md). Short version:
 
 ```bash
 gradle :app:assembleDebug     # needs JDK 17 + Android SDK 36
+gradle :app:assembleBeta      # test-channel APK (installs alongside stable)
 ```
 
 ## Measured speed

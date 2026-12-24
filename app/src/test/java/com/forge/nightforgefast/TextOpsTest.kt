@@ -19,6 +19,21 @@ class TextOpsTest {
     }
 
     @Test
+    fun `endsSentence detects real sentence ends only`() {
+        assertTrue(TextOps.endsSentence("He left."))
+        assertTrue(TextOps.endsSentence("Are you sure?"))
+        assertTrue(TextOps.endsSentence("Watch out!"))
+        assertTrue(TextOps.endsSentence("She said \"Go.\""))
+        assertTrue(TextOps.endsSentence("(It was late.)"))
+        assertTrue(TextOps.endsSentence("你好。"))
+        assertTrue(!TextOps.endsSentence("Mr."))
+        assertTrue(!TextOps.endsSentence("see the U.S."))
+        assertTrue(!TextOps.endsSentence("e.g."))
+        assertTrue(!TextOps.endsSentence("a partial phrase"))
+        assertTrue(!TextOps.endsSentence(""))
+    }
+
+    @Test
     fun `oversized sentence is hard split`() {
         val monster = (1..200).joinToString(" ") { "word$it" }
         val chunks = TextOps.splitIntoChunks(monster, maxLen = 80)

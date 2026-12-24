@@ -19,8 +19,11 @@ interface SpeechEngine {
      * Synthesizes [text] into mono float PCM at [sampleRate], or null when the
      * engine is not loaded / inference failed. [speed] 1.0 is normal; > 1 is faster.
      * [voice] is the model's speaker index (0 when the model has one voice).
+     * [easeStart] applies the sentence-start pitch easing (see ProsodyShaper):
+     * true when [text] starts a sentence / utterance, false for a mid-sentence
+     * continuation cut out of a long sentence.
      */
-    fun synthesize(text: String, speed: Float = 1.0f, voice: Int = 0): FloatArray?
+    fun synthesize(text: String, speed: Float = 1.0f, voice: Int = 0, easeStart: Boolean = true): FloatArray?
 
     /** Terminal: frees the native session. */
     fun release()

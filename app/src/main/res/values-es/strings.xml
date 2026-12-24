@@ -156,4 +156,7 @@
     <string name="listen_bar_position">%1$s · %2$s</string>
     <string name="listen_read_along">Leer con el texto</string>
     <string name="listen_hide_text">Ocultar texto</string>
+    <string name="settings_prosody_on">Atenuación de tono al inicio de frase: %1$.1f semitonos más grave</string>
+    <string name="settings_prosody_off">Atenuación de tono al inicio de frase: desactivada</string>
+    <string name="settings_prosody_description">Cada frase se sintetiza por separado, así que todas parten de la misma subida inicial. Esto baja los primeros 160 ms de cada frase y vuelve al tono normal. 0 la desactiva. Sugerido por oyentes de r/tts: pruébalo y cuéntanos.</string>
 </resources>

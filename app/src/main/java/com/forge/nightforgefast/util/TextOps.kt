@@ -85,6 +85,23 @@ object TextOps {
     }
 
     /**
+     * True when [text] ends at a real sentence end: terminal punctuation
+     * (optionally followed by closing quotes/brackets) and not an abbreviation
+     * like "Mr." or "U.S.".
+     *
+     * The conversion worker uses this to decide whether the next chunk starts a
+     * new sentence (and so gets the sentence-start pitch easing) or is merely a
+     * hard-split continuation of one very long sentence.
+     */
+    fun endsSentence(text: String): Boolean {
+        val t = text.trimEnd()
+        var i = t.length - 1
+        while (i >= 0 && t[i] in "\"'”’)]»") i--
+        if (i < 0 || t[i] !in ".!?…。！？") return false
+        return !endsWithAbbreviation(t)
+    }
+
+    /**
      * Pack sentences into pieces of at most [maxLen] characters.
      * Oversized sentences are hard-split at word boundaries.
      */

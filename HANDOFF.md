@@ -40,18 +40,20 @@ its UI flow: same screen/worker shape, new engine.
 
 ## 3. Current state ← START HERE
 
-**v1.0.0 (versionCode 2), release APK built, installed on the NX789J phone.**
-Tablet had the same build earlier; it was disconnected at handoff time.
+**Stable v1.1.1 is published; beta v1.2.0-beta1 is built and installed on the
+tablet (test channel from r/tts feedback).** No blocking work.
 
 | Front | State |
 |---|---|
-| App | v1.1.0 (versionCode 3), live listening included. **114 unit tests pass.** |
-| Build | `gradle :app:assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (~57 MB) |
-| Package | `com.forge.nightforgefast`, minSdk 29, target/compile 36 |
-| Signing | Falls back to the shared debug keystore (`ANDROID_USER_HOME/debug.keystore`) when no `keystore.properties`; fine for sideloading, NOT for a store |
-| Devices | Phone (NX789J, Android 16, Snapdragon 8 Elite) · Tablet (Onn 100110027, Android 14, low-power). Device serials are kept out of the repo; ask the owner if you need them. |
+| Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
+| Beta app | **v1.2.0-beta1** (versionCode 5), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds sentence-start pitch easing + Settings slider. Built, installed and tested on the tablet (not yet published as a GitHub pre-release at last edit) |
+| Tests | **128 unit tests pass** (`:app:testDebugUnitTest`) |
+| Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
+| Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
+| Signing | Dedicated release key `tools/keys/nightforge-fast-release.jks` (password in `nightforge-fast-release-CREDENTIALS.txt` beside it); `keystore.properties` points to it and is gitignored. Both channels are signed with it |
+| Devices | Phone (NX789J, Android 16) · Tablet (Onn 100110027, Android 14, low-power) · Fold (SM-F936U1) was used earlier for the nav-bar fix. Serials are kept out of the repo. |
 
-Nothing is blocking. Good next steps are in §8.
+Good next steps are in §8.
 
 ## 4. Build, install, test (exact commands)
 
@@ -198,14 +200,24 @@ Two threads is the sweet spot on both; the default setting is 2.
 3. **Changing voice after a render does not re-render existing chapters** (the
    worker skips DONE chapters). A "re-forge with new voice" action would help.
 4. No instrumentation tests; `EngineProbeActivity` is the device test harness.
-5. Release signing is the debug-keystore fallback. A real keystore is needed
-   before any store distribution.
+5. Release signing uses the dedicated release key (`keystore.properties`, key
+   outside the repo) - stable and beta share it. Keep the keystore + password
+   backed up; without them updates cannot install over existing releases.
 6. The `.m4b` Apple chapter track is optional (off by default); only Nero `chpl`
    is always embedded.
-7. **Publishing**: the project is Apache-2.0 and free. A GitHub release still needs
-   (a) a dedicated release keystore (the current APK is debug-signed), (b) the repo
-   pushed to GitHub with a `v1.0.0` tag. F-Droid can follow later - see
-   `F-DROID.md` for the checklist and draft metadata.
+7. **Publishing**: done for v1.1.0 and v1.1.1 (public repo, release APK attached).
+   To publish the beta: create a GitHub **pre-release** for tag `v1.2.0-beta1`
+   attaching `NightForge-FAST-v1.2.0-beta1.apk` (token needed; mark "pre-release").
+   F-Droid can follow later - see `F-DROID.md` for the checklist and draft metadata.
+
+8. **r/tts feedback (in progress)**: listeners reported every sentence starts
+   with a rising inflection (per-sentence model reset). Implemented the suggested
+   workaround: `ProsodyShaper` lowers the first 160 ms of each utterance by 1.5
+   semitones (slider 0-3 in Settings, 0 = off), sliding back over 70 ms. Measured
+   on the beta: -1.56 st at the speech onset, 0.00 after the ramp. Beta is ready
+   for testers; if they report artefacts, tune `DEFAULT_SEMITONES` / onset or
+   replace the granular shifter with a better one. The other feedback item ("the
+   fall at the end") is natural sentence-final intonation and was not changed.
 
 ## 9. Gotchas that already cost time
 
@@ -226,14 +238,24 @@ Two threads is the sweet spot on both; the default setting is 2.
    text via `uiautomator dump`.
 7. Don't run Gradle concurrently with another Gradle run.
 8. Keep `ai.onnxruntime.**` in the R8 keep rules (see `app/proguard-rules.pro`).
+9. **Paradee prepends ~290-320 ms of silence to every utterance.** Any onset-domain
+   processing (like the pitch easing) must anchor at the first audible sample
+   (`ProsodyShaper.speechStart`), not at index 0 - the first implementation shaped
+   only silence and measured as a no-op. Don't trim that silence blindly either:
+   it is what gives live listening a natural pause between sentences.
+10. `adb shell am start ... --es text "long sentence"` loses the quoting; wrap
+    the whole `am start` command in one extra quote (or use `\ ` escapes) so
+    `am` receives the text as one argument. Symptom: probe rendered 1.0 s
+    instead of 4.4 s.
 
 ## 10. Version history (git log)
 
 ```
-cb1fd40 v1.0.0: drop the Alpha label, rename project to Audiobook NightForge FAST
-aae3ab1 Port NightForge's prosody fixes: pauses at sentence ends, not inside names
-328c257 All 8 Paradee voices: Hindi/French/Spanish G2P and a language picker
-d41d53d Measure on the NX789J phone: 59x realtime at 2 threads; 12-chapter m4b verified
-d22369a FAST Alpha: Paradee-8M-v1.3 engine, misaki-compatible Kotlin G2P, four English voices
-cab00ac Scaffold FAST Alpha from NightForge, drop sherpa
+885c71a Release v1.1.1: nav-bar inset fix notes and download link
+eb2469d fix: bottom player controls were under the system navigation bar on 3-button-nav devices
+...
+(cb1fd40..885c71a: v1.0.0 rename, prosody pause port, 8 voices + language picker,
+ v1.1.1 nav-bar fix, GitHub publishing, release prep)
+v1.2.0-beta1 (this change): sentence-start pitch easing (ProsodyShaper) + Settings
+ slider + separate beta channel build type + 14 new unit tests (128 total)
 ```

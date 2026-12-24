@@ -14,9 +14,14 @@ Android app (Kotlin + Compose). Requirements: **JDK 17** and the **Android SDK**
 
 # release APK (R8-minified)
 ./gradlew :app:assembleRelease
+
+# beta / test-channel APK: same release build, appId com.forge.nightforgefast.beta,
+# app name "NightForge FAST Beta", versionName <version>-betaN.
+# Installs alongside the stable app; committed/signed with the release key.
+./gradlew :app:assembleBeta
 ```
 
-Outputs land in `app/build/outputs/apk/`.
+Outputs land in `app/build/outputs/apk/` (`release/`, `beta/`, `debug/`).
 
 If `gradlew` is not executable in your checkout: `chmod +x gradlew`.
 

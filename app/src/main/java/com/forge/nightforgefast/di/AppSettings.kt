@@ -33,6 +33,20 @@ class AppSettings(context: Context) {
     private val _segmentChars = MutableStateFlow(prefs.getInt(KEY_SEGMENT, 280))
     val segmentChars: StateFlow<Int> = _segmentChars.asStateFlow()
 
+    // Sentence-start pitch easing in semitones; 0 = off. Tests the r/tts
+    // listener suggestion for the per-sentence "rising onset" artefact.
+    private val _prosodySemitones = MutableStateFlow(
+        prefs.getFloat(KEY_PROSODY, com.forge.nightforgefast.audio.ProsodyShaper.DEFAULT_SEMITONES)
+    )
+    val prosodySemitones: StateFlow<Float> = _prosodySemitones.asStateFlow()
+
+    fun setProsodySemitones(v: Float) {
+        val clamped = if (v.isNaN()) 0f
+        else v.coerceIn(0f, com.forge.nightforgefast.audio.ProsodyShaper.MAX_SEMITONES)
+        prefs.edit().putFloat(KEY_PROSODY, clamped).apply()
+        _prosodySemitones.value = clamped
+    }
+
     private val _codec = MutableStateFlow(prefs.getString(KEY_CODEC, "aac") ?: "aac")
     val codec: StateFlow<String> = _codec.asStateFlow()
 
@@ -74,6 +88,7 @@ class AppSettings(context: Context) {
         const val KEY_THREADS = "num_threads"
         const val KEY_CHARGING = "require_charging"
         const val KEY_SEGMENT = "segment_chars"
+        const val KEY_PROSODY = "prosody_semitones"
         const val KEY_CODEC = "audio_codec"
         const val KEY_EXPORT_TREE = "export_tree_uri"
         const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"   // legacy boolean, migrated

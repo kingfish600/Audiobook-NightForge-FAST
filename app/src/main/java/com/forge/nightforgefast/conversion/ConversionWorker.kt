@@ -231,7 +231,13 @@ class ConversionWorker(
             for ((n, chunk) in chunks.withIndex()) {
                 if (controller.cancelRequested) throw kotlinx.coroutines.CancellationException("stopped")
                 val t0 = System.nanoTime()
-                val audio = checkNotNull(engine.synthesize(chunk, speed, voiceIndex)) { "Engine not loaded" }
+                // A chunk normally starts on a sentence: give it the
+                // sentence-start pitch easing. A hard-split continuation of one
+                // enormous sentence starts mid-sentence and is left alone.
+                val startsSentence = n == 0 || TextOps.endsSentence(chunks[n - 1])
+                val audio = checkNotNull(
+                    engine.synthesize(chunk, speed, voiceIndex, easeStart = startsSentence)
+                ) { "Engine not loaded" }
                 val engineRate = engine.sampleRate
                 val pcm = if (engineRate != sampleRate) {
                     com.forge.nightforgefast.audio.AudioOps.resampleLinear(audio, engineRate, sampleRate)

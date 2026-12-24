@@ -5,6 +5,8 @@ import android.util.Log
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import com.forge.nightforgefast.audio.ProsodyShaper
+import com.forge.nightforgefast.di.AppSettings
 import com.forge.nightforgefast.g2p.Phonemizer
 import org.json.JSONObject
 import java.io.File
@@ -29,6 +31,7 @@ import java.security.MessageDigest
 class ParadeeEngine(
     context: Context,
     private val phonemizer: Phonemizer,
+    private val settings: AppSettings,
 ) : SpeechEngine {
 
     private val assets = context.applicationContext.assets
@@ -79,7 +82,7 @@ class ParadeeEngine(
         }
     }
 
-    override fun synthesize(text: String, speed: Float, voice: Int): FloatArray? {
+    override fun synthesize(text: String, speed: Float, voice: Int, easeStart: Boolean): FloatArray? {
         if (text.isBlank() || !isLoaded) return null
         val modelConfig = config ?: return null
         val voiceIndex = voice.coerceIn(0, (modelConfig.voices.size - 1).coerceAtLeast(0))
@@ -101,7 +104,16 @@ class ParadeeEngine(
             val audio = infer(PhonemeIds.encode(chunk, modelConfig.vocab), clampedSpeed, voiceIndex) ?: return null
             pieces.add(audio)
         }
-        return join(pieces)
+        val utterance = join(pieces)
+        // Sentence-start pitch easing (r/tts feedback): each model call restarts
+        // with the same rising onset, so lower the first ~160 ms of a new
+        // sentence and slide back to normal. 0 in Settings turns it off.
+        val semitones = if (easeStart) settings.prosodySemitones.value else 0f
+        return if (semitones > 0f) {
+            ProsodyShaper.easeStart(utterance, modelConfig.sampleRate, semitones)
+        } else {
+            utterance
+        }
     }
 
     override fun release() {

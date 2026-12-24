@@ -160,4 +160,7 @@
     <string name="listen_bar_position">%1$s · %2$s</string>
     <string name="listen_read_along">Read along</string>
     <string name="listen_hide_text">Hide text</string>
+    <string name="settings_prosody_on">Sentence-start pitch easing: %1$.1f semitones down</string>
+    <string name="settings_prosody_off">Sentence-start pitch easing: off</string>
+    <string name="settings_prosody_description">Every sentence starts from the same rising inflection because the model restarts for each one. This lowers the first 160 ms of each sentence and slides back to normal pitch. 0 turns it off. Suggested by r/tts listeners - please test and report.</string>
 </resources>

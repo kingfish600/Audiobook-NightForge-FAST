@@ -24,7 +24,7 @@ class AppContainer(private val context: Context) : ContainerApi {
      * lives entirely in the APK. Created lazily so the first frame never pays
      * for ONNX Runtime start-up.
      */
-    override val engine: SpeechEngine by lazy { ParadeeEngine(context, MisakiG2P(context)) }
+    override val engine: SpeechEngine by lazy { ParadeeEngine(context, MisakiG2P(context), settings) }
 
     override val conversion = ConversionController()
     override val player = PlayerController(context, library)

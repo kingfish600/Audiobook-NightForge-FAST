@@ -62,6 +62,7 @@ conversion/            ConversionController StateFlow<ConversionState>
                        ConversionWorker     foreground WorkManager job; promotes its
                                             thread to URGENT_AUDIO; holds wake locks
 audio/                 AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps,
+                       ProsodyShaper (sentence-start pitch easing, see below),
                        BookExporter, M4bExporter (+ Nero chpl chapter atom)
 playback/PlayerController  Media3 + preview player
 playback/RealtimePlayerController  live listening: producer coroutine (G2P+Paradee)
@@ -76,6 +77,30 @@ ui/                    ForgeRoot (nav), LibraryScreen, BookDetailScreen,
                        own task), MiniPlayer, theme
 probe/EngineProbeActivity  adb-only developer probe (synthesis + audio pipeline)
 ```
+
+## Prosody post-processing (beta experiment)
+
+Paradee is called once per sentence (live mode) or per text chunk (forge), so
+each call starts from the model's average start-of-utterance contour; listeners
+on r/tts reported a rising inflection at the start of every sentence. The model
+has no conditioning input, so `ProsodyShaper` applies the listener-suggested
+workaround in the audio domain: an overlap-add granular pitch shift lowers the
+first 160 ms of each utterance by 1.5 semitones by default (slider 0-3
+semitones in Settings, 0 = off), sliding back to normal over 70 ms.
+
+Paradee prepends ~300 ms of silence to each utterance, so the shaper anchors at
+the first audible sample (`speechStart`, 10 ms pre-roll) rather than index 0.
+Measured on the beta: −1.56 semitones over the speech onset, 0.00 after the
+ramp. Forge passes `easeStart = false` for hard-split continuations of one
+oversized sentence (`TextOps.endsSentence`); every live-listening sentence is
+eased.
+
+## Beta channel
+
+`beta` build type: same release/R8 config, `applicationIdSuffix ".beta"`,
+`versionNameSuffix "-betaN"`, label overridden in `src/beta/res` to
+"NightForge FAST Beta", signed with the release key. Coexists with stable so
+testers can compare.
 
 ## Assets
 
