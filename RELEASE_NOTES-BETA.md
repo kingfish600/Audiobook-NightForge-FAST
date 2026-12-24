@@ -1,10 +1,23 @@
-# NightForge FAST v1.2.0-beta3 — test build
+# NightForge FAST v1.2.0-beta4 — test build
 
 Two prototypes from the r/tts [SC Kokoro thread](https://www.reddit.com/r/tts/comments/1yn6z00/) idea review:
-**natural pauses** and a **system-wide TTS engine**, plus a live-listening fix in
-beta3. Installs **alongside** the stable NightForge FAST app as
+**natural pauses** and a **system-wide TTS engine**, plus live-listening fixes in
+beta3 and beta4. Installs **alongside** the stable NightForge FAST app as
 "NightForge FAST Beta" (`com.forge.nightforgefast.beta`); your stable app and
 library are untouched.
+
+## Fixed in beta4 — read-along highlight trailing the voice
+
+The read-along highlight was switching to a sentence only after that sentence's
+audio had been taken by the audio track — which happens near the end of the
+sentence — so the highlighted line always lagged one sentence behind what you
+heard. Playback position marks are now registered when a sentence is queued
+(before the blocking write) rather than after it.
+
+Verified on the tablet: each sentence's highlight now switches 120–250 ms after
+that sentence starts (one ticker interval), well inside the sentence instead of
+at its end. Also hardened the playback consumer against a stale blocking write
+returning late after a skip or voice-change restart.
 
 ## Fixed in beta3 — change voice or speed while live listening
 

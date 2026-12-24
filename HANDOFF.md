@@ -46,7 +46,7 @@ its UI flow: same screen/worker shape, new engine.
 | Front | State |
 |---|---|
 | Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
-| Beta app | **v1.2.0-beta3** (versionCode 7), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3). Published as GitHub **pre-release** `v1.2.0-beta3` (`NightForge-FAST-v1.2.0-beta3.apk`); tested on tablet |
+| Beta app | **v1.2.0-beta4** (versionCode 8), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3); **read-along highlight in sync** (beta4). Published as GitHub **pre-release** `v1.2.0-beta4` (`NightForge-FAST-v1.2.0-beta4.apk`); tested on tablet |
 | Tests | **137 unit tests pass** (`:app:testDebugUnitTest`) |
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
@@ -230,7 +230,20 @@ Two threads is the sweet spot on both; the default setting is 2.
     it: apply `KEY_PARAM_PITCH` with the existing pitch shifter, support rates
     beyond 2x, add a "system voice enabled?" hint / shortcut to TTS settings,
     and test with real reading apps (Moon+ Reader, Speech Central, etc.).
-11. **Live listening voice/speed changes (beta3)**: reported bug - pause,
+11. **Read-along highlight (beta4)**: reported bug - highlight trailed the voice,
+    appearing only after a sentence was read. Cause: the consumer added the
+    sentence's playback mark AFTER `AudioTrack.write(WRITE_BLOCKING)` returned;
+    a whole sentence takes seconds to be accepted by the track (buffer only
+    ~0.5 s), so the ticker only saw the new mark near the sentence's end. Fixed
+    by appending the mark (and logging `feed`) BEFORE the write; `writtenSamples`
+    advances after. Verified on tablet: `heard chapter=1 sentence=N atSample=...`
+    falls 120-250 ms after the sentence's startSample boundary (feed fromSample)
+    for N=1,2,3 and chapter 2. Also: on a stale write after startAt (skip/voice
+    restart) do not `break` the consumer and do not add stale `written` to the
+    reset timeline (`piece.generation == generation` checks).
+    Diagnostic logs in logcat tag `Realtime`: `synth ...`, `feed ... fromSample=...
+    samples=...`, `heard ... atSample=...` - tablet logcat works, phone logcat does not.
+12. **Live listening voice/speed changes (beta3)**: reported bug - pause,
     change voice, resume kept the old voice. Fixed: `resume()` compares the
     Book's voice/speed with the values the player was using and restarts the
     current sentence with the new settings when they differ; `startAt` syncs
@@ -292,6 +305,7 @@ Two threads is the sweet spot on both; the default setting is 2.
 ## 10. Version history (git log)
 
 ```
+v1.2.0-beta4: read-along highlight in sync (marks before blocking write) + stale-write hardening
 v1.2.0-beta3: live listening picks up voice/speed changes on resume / mid-play
 v1.2.0-beta2: pause normalisation (PauseShaper + Settings toggle) and system TTS
  engine (NightForgeTtsService, tts_engine.xml, TtsProbeActivity, manifest);

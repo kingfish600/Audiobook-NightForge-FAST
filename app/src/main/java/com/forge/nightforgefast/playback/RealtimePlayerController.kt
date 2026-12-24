@@ -307,14 +307,33 @@ class RealtimePlayerController(
                     continue
                 }
                 while (paused && isActive) delay(50)
-                val written = t.write(piece.pcm, 0, piece.pcm.size, AudioTrack.WRITE_BLOCKING)
-                if (written < 0) break
+                // Register where this piece starts on the played-samples
+                // timeline BEFORE the blocking write: a whole sentence can
+                // take seconds to be accepted by AudioTrack while it plays,
+                // and a mark added afterwards would only become visible to
+                // the ticker once the sentence was already over (the
+                // read-along highlight then trailed the voice by a sentence).
+                val startSample = writtenSamples
                 synchronized(marks) {
                     marks.addLast(
-                        Mark(writtenSamples, piece.chapter, piece.sentence, piece.charOffset, piece.chapterMs)
+                        Mark(startSample, piece.chapter, piece.sentence, piece.charOffset, piece.chapterMs)
                     )
-                    writtenSamples += written
                 }
+                android.util.Log.i(
+                    "Realtime",
+                    "feed chapter=${piece.chapter} sentence=${piece.sentence} " +
+                        "fromSample=$startSample samples=${piece.pcm.size}",
+                )
+                val written = t.write(piece.pcm, 0, piece.pcm.size, AudioTrack.WRITE_BLOCKING)
+                if (written < 0) {
+                    // A flush from startAt (skip / voice change) can make the
+                    // in-flight write fail: only a failure of the CURRENT
+                    // piece ends the consumer; a stale one is dropped.
+                    if (piece.generation == generation) break else continue
+                }
+                // startAt resets writtenSamples for a new generation; a stale
+                // write returning late must not shift the new timeline.
+                if (piece.generation == generation) writtenSamples += written
             }
         }
     }
@@ -351,6 +370,9 @@ class RealtimePlayerController(
                     val pos = Position(mark.chapter, mark.sentence, mark.charOffset)
                     val ms = (mark.chapterMs + (head - mark.startSample).coerceAtLeast(0) * 1000L / engine.sampleRate)
                         .coerceAtLeast(0)
+                    if (pos.sentence != position.sentence || pos.chapter != position.chapter) {
+                        android.util.Log.i("Realtime", "heard chapter=${pos.chapter} sentence=${pos.sentence} atSample=$head")
+                    }
                     if (pos != position || ms / 500 != chapterMs / 500) {
                         position = pos
                         chapterMs = ms
