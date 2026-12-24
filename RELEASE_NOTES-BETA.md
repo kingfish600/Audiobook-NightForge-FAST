@@ -1,3 +1,7 @@
+**Download APK (beta test build):** [NightForge-FAST-v1.2.0-beta4.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta4/NightForge-FAST-v1.2.0-beta4.apk) — 57 MB · arm64 · Android 10+
+
+---
+
 # NightForge FAST v1.2.0-beta4 — test build
 
 Two prototypes from the r/tts [SC Kokoro thread](https://www.reddit.com/r/tts/comments/1yn6z00/) idea review:

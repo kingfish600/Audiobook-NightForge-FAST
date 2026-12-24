@@ -1,3 +1,7 @@
+**Download APK:** [NightForge-FAST-v1.1.1.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.1.1/NightForge-FAST-v1.1.1.apk) — 57 MB · arm64 · Android 10+
+
+---
+
 # NightForge FAST v1.1.1
 
 Turn EPUB / TXT / PDF ebooks into audiobooks **fully offline** on your Android device.

@@ -16,14 +16,20 @@ from Kokoro-82M.
 
 ## Download
 
-Grab `NightForge-FAST-v1.1.1.apk` from the [Releases](../../releases) page and
-sideload it (arm64, Android 10+). Nothing is downloaded at runtime - the app has
-no internet permission at all.
+| Build | APK | What it is |
+|---|---|---|
+| **Stable v1.1.1** | [NightForge-FAST-v1.1.1.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.1.1/NightForge-FAST-v1.1.1.apk) | Recommended for daily use |
+| **Beta v1.2.0-beta4** | [NightForge-FAST-v1.2.0-beta4.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta4/NightForge-FAST-v1.2.0-beta4.apk) | Test build: natural pauses, system TTS, live-listening fixes |
 
-**Beta channel:** test builds are published as pre-releases (currently
-`NightForge-FAST-v1.2.0-beta4.apk`). They install **alongside** the stable app as
-"NightForge FAST Beta" (`com.forge.nightforgefast.beta`) so testers can compare
-both - and can be removed without touching the stable app or its library.
+Sideload on arm64 Android 10+. Nothing is downloaded at runtime - the app has no
+internet permission at all. On GitHub each release also keeps its APK under
+**Assets** at the bottom of the release page; the links above go straight to the
+file.
+
+**Beta channel:** test builds are published as pre-releases. They install
+**alongside** the stable app as "NightForge FAST Beta"
+(`com.forge.nightforgefast.beta`) so testers can compare both - and can be
+removed without touching the stable app or its library.
 
 ## How it works
 

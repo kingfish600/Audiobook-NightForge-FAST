@@ -31,7 +31,9 @@ copy it and paste it as the password.
 1. Open <https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/new>.
 2. Tag: choose **v1.1.0** (already pushed).
 3. Title: `NightForge FAST v1.1.0`.
-4. Description: paste the contents of `RELEASE_NOTES.md`.
+4. Description: paste the contents of `RELEASE_NOTES.md`. Start it with a direct
+   download line so people do not have to find the collapsed **Assets** section:
+   `**Download APK:** [NightForge-FAST-v1.1.1.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.1.1/NightForge-FAST-v1.1.1.apk) — 57 MB · arm64 · Android 10+`
 5. Attach the APK: `app/build/outputs/apk/release/NightForge-FAST-v1.1.0.apk`.
 6. Click **Publish release**.
 
