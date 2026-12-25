@@ -32,9 +32,10 @@
 
     <!-- Library screen -->
     <string name="library_add_book_cd">Ajouter un livre</string>
-    <string name="library_import_cta">Importer EPUB / TXT / PDF</string>
+    <string name="library_import_cta">Importer EPUB / TXT / MD / PDF</string>
     <string name="library_empty_title">Aucun livre pour l\'instant</string>
-    <string name="library_empty_body">Importez un fichier EPUB, TXT ou PDF, puis transformez-le en livre audio\ndirectement sur ce téléphone — entièrement hors ligne, rien à configurer.</string>
+    <string name="library_empty_body">Importez un fichier EPUB, TXT, Markdown ou PDF, puis transformez-le en livre audio
+directement sur ce téléphone — entièrement hors ligne, rien à configurer.</string>
     <string name="library_delete_dialog_title">Supprimer ce livre ?</string>
     <string name="library_delete_dialog_body">“%1$s” et tout son audio généré seront définitivement supprimés de l\'appareil.</string>
     <string name="library_deleted_snackbar">“%1$s” supprimé</string>
@@ -125,7 +126,7 @@
     <string name="settings_allow_background">Autoriser la génération en arrière-plan sans restriction…</string>
     <string name="settings_crash_subject">Rapport de plantage Audiobook NightForge</string>
     <string name="settings_share_crash">Partager le rapport de plantage</string>
-    <string name="settings_about">Audiobook NightForge %1$s — transforme des livres EPUB/TXT/PDF en chapitres .ogg/.m4a/.wav entièrement hors ligne grâce à Paradee-8M-v1.3 (huit voix en anglais, hindi, français et espagnol, 24 kHz). La génération s\'exécute en arrière-plan et peut être limitée à l\'état de charge pour ne jamais solliciter votre batterie.</string>
+    <string name="settings_about">Audiobook NightForge %1$s — transforme des livres EPUB/TXT/Markdown/PDF en chapitres .ogg/.m4a/.wav entièrement hors ligne grâce à Paradee-8M-v1.3 (huit voix en anglais, hindi, français et espagnol, 24 kHz). La génération s\'exécute en arrière-plan et peut être limitée à l\'état de charge pour ne jamais solliciter votre batterie.</string>
     <string name="voice_label_af_heart">Femme américaine · voix phare</string>
     <string name="voice_label_bf_isabella">Femme britannique</string>
     <string name="voice_label_am_puck">Homme américain · enjoué</string>

@@ -40,18 +40,24 @@ its UI flow: same screen/worker shape, new engine.
 
 ## 3. Current state ← START HERE
 
-**Stable v1.1.1 is published; beta v1.2.0-beta2 is the current test channel
-(r/tts feedback experiments).** No blocking work.
+**Stable v1.2.0 is published (promoted from beta6); beta v1.2.0-beta6 remains
+the current pre-release with the same code. The next round of experiments
+starts from `master` again.** No blocking work.
+
+Note on "main": the GitHub repo's default branch is `master` (there has never
+been a separate `main` branch or beta branch - all work was committed to
+`master`). "Merging to main" therefore means promoting the beta line to the
+stable release channel, which v1.2.0 does.
 
 | Front | State |
 |---|---|
-| Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
-| Beta app | **v1.2.0-beta6** (versionCode 10), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3); **read-along highlight in sync** (beta4); **export destination fix** (beta5); **GitHub issue #1 fixes** (beta6: short-book m4b export, default single-file auto-save, replace-on-re-export, Markdown import, auto-open after import + card hint, Back arrow + confirm dialog). Published as GitHub **pre-release** `v1.2.0-beta6` (`NightForge-FAST-v1.2.0-beta6.apk`); tested on tablet |
+| Stable app | **v1.2.0** (versionCode 10), `com.forge.nightforgefast`, label "NightForge FAST", repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0`, `v1.1.1`, `v1.2.0` (latest stable). Includes everything from beta1–beta6. Tested on the tablet; updates over v1.1.1 keep library/settings |
+| Beta app | **v1.2.0-beta6** (versionCode 10), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. **Same code as stable v1.2.0** (the beta line added: pitch easing beta1; pause normalisation + system TTS beta2; live voice/speed changes beta3; read-along sync beta4; export destination fix beta5; GitHub issue #1 fixes beta6). Published as GitHub **pre-release** `v1.2.0-beta6` (`NightForge-FAST-v1.2.0-beta6.apk`); next beta will be cut from newer commits |
 | Tests | **154 unit tests pass** (`:app:testDebugUnitTest`) |
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
 | Signing | Dedicated release key `tools/keys/nightforge-fast-release.jks` (password in `nightforge-fast-release-CREDENTIALS.txt` beside it); `keystore.properties` points to it and is gitignored. Both channels are signed with it |
-| Devices | Phone (NX789J, Android 16) · Tablet (Onn 100110027, Android 14, low-power) · Fold (SM-F936U1) was used earlier for the nav-bar fix. Serials are kept out of the repo. |
+| Devices | Tablet (Onn 100110027, Android 14, low-power): **stable v1.2.0 + beta6 installed**, all release tests done here · Phone (NX789J, Android 16): stable v1.1.1 + beta4 (was not connected for beta5/beta6/v1.2.0; update it next time it is plugged in) · Fold (SM-F936U1) was used earlier for the nav-bar fix. Serials are kept out of the repo. |
 
 Good next steps are in §8.
 
@@ -208,7 +214,7 @@ Two threads is the sweet spot on both; the default setting is 2.
    backed up; without them updates cannot install over existing releases.
 6. The `.m4b` Apple chapter track is optional (off by default); only Nero `chpl`
    is always embedded.
-7. **Publishing**: done for v1.1.0 and v1.1.1 (public repo, release APK attached).
+7. **Publishing**: done for v1.1.0, v1.1.1 and v1.2.0 (public repo, release APK attached; v1.2.0 is the latest stable, promoted from beta6).
    To publish the beta: create a GitHub **pre-release** for tag `v1.2.0-beta1`
    attaching `NightForge-FAST-v1.2.0-beta1.apk` (token needed; mark "pre-release").
    F-Droid can follow later - see `F-DROID.md` for the checklist and draft metadata.
@@ -304,7 +310,20 @@ Two threads is the sweet spot on both; the default setting is 2.
       page arrow and system back show "Go back to library?" dialog (forging /
       listening / saved position keep running). `BackHandler` must live inside
       `BookDetailScreen` (destination) to beat NavHost's own handler.
-14. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
+14. **Stable v1.2.0 (promotion of beta6)**: built with `assembleRelease`
+    (R8, release key, versionCode 10 / versionName "1.2.0", label "NightForge
+    FAST"); tag `v1.2.0` on the docs commit; GitHub release `v1.2.0`
+    (prerelease=false, latest) with `NightForge-FAST-v1.2.0.apk`; release body =
+    rewritten `RELEASE_NOTES.md` starting with the download line. Also updated
+    import copy to mention Markdown (`library_empty_body`,
+    `library_import_cta`, `settings_about`; en/hi/fr/es) after spotting the
+    empty-library text; README Download table now Stable v1.2.0 + Beta beta6.
+    Verified on tablet: installed over v1.1.1 (kept data), then end-to-end
+    Markdown import -> auto-open -> forge -> `.m4b` auto-export to Music ->
+    chapter export -> back dialog -> delete; `ffmpeg` decoded the `.m4b`
+    (3 chpl entries); Settings shows "Audiobook NightForge 1.2.0". Test
+    book/files cleaned up afterwards. Phone pending reconnect.
+15. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
     ideas worth taking (pause policy, system TTS) were both implemented in
     beta2. Not portable/useful: OpenCL Kokoro-82M runtime (Paradee 8M is already
     faster on CPU), eSpeak G2P, Rubber Band, native pitch (Paradee has no pitch
@@ -389,6 +408,8 @@ Two threads is the sweet spot on both; the default setting is 2.
 ## 10. Version history (git log)
 
 ```
+v1.2.0: stable promotion of beta6 (assembleRelease -> NightForge-FAST-v1.2.0.apk);
+ Markdown import copy; release notes rewritten; README Stable v1.2.0
 v1.2.0-beta6: GitHub issue #1 - short-book m4b editor fix, default single-file auto-save + replace,
  Markdown import, auto-open after import + card hint, Back arrow + confirm dialog
 v1.2.0-beta5: export destinations (custom folder gets .m4b too; paths shown; in-place replace on SAF)

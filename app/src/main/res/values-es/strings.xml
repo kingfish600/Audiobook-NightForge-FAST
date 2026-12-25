@@ -32,9 +32,10 @@
 
     <!-- Pantalla de biblioteca -->
     <string name="library_add_book_cd">Añadir un libro</string>
-    <string name="library_import_cta">Importar EPUB / TXT / PDF</string>
+    <string name="library_import_cta">Importar EPUB / TXT / MD / PDF</string>
     <string name="library_empty_title">Aún no hay libros</string>
-    <string name="library_empty_body">Importa un archivo EPUB, TXT o PDF y conviértelo en audiolibro\ndirectamente en este teléfono: totalmente sin conexión, sin nada que configurar.</string>
+    <string name="library_empty_body">Importa un archivo EPUB, TXT, Markdown o PDF y conviértelo en audiolibro
+directamente en este teléfono: totalmente sin conexión, sin nada que configurar.</string>
     <string name="library_delete_dialog_title">¿Eliminar este libro?</string>
     <string name="library_delete_dialog_body">“%1$s” y todo su audio generado se eliminarán permanentemente del dispositivo.</string>
     <string name="library_deleted_snackbar">Se eliminó “%1$s”</string>
@@ -125,7 +126,7 @@
     <string name="settings_allow_background">Permitir forja en segundo plano sin restricciones…</string>
     <string name="settings_crash_subject">Informe de fallo de Audiobook NightForge</string>
     <string name="settings_share_crash">Compartir informe de fallo</string>
-    <string name="settings_about">Audiobook NightForge %1$s: forja libros EPUB/TXT/PDF en capítulos .ogg/.m4a/.wav totalmente sin conexión con Paradee-8M-v1.3 (ocho voces en inglés, hindi, francés y español, 24 kHz). La forja se ejecuta como trabajo en segundo plano y puede limitarse al estado de carga para que nunca afecte a tu batería.</string>
+    <string name="settings_about">Audiobook NightForge %1$s: forja libros EPUB/TXT/Markdown/PDF en capítulos .ogg/.m4a/.wav totalmente sin conexión con Paradee-8M-v1.3 (ocho voces en inglés, hindi, francés y español, 24 kHz). La forja se ejecuta como trabajo en segundo plano y puede limitarse al estado de carga para que nunca afecte a tu batería.</string>
     <string name="voice_label_af_heart">Mujer estadounidense · principal</string>
     <string name="voice_label_bf_isabella">Mujer británica</string>
     <string name="voice_label_am_puck">Hombre estadounidense · juguetón</string>

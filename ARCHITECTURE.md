@@ -90,7 +90,7 @@ ui/                    ForgeRoot (nav), LibraryScreen, BookDetailScreen,
 probe/EngineProbeActivity  adb-only developer probe (synthesis + audio pipeline)
 ```
 
-## Prosody post-processing (beta experiment)
+## Prosody post-processing
 
 Paradee is called once per sentence (live mode) or per text chunk (forge), so
 each call starts from the model's average start-of-utterance contour; listeners
@@ -107,7 +107,7 @@ ramp. Forge passes `easeStart = false` for hard-split continuations of one
 oversized sentence (`TextOps.endsSentence`); every live-listening sentence is
 eased.
 
-## Pause normalisation (beta experiment)
+## Pause normalisation
 
 Paradee prepends ~0.3 s and appends ~0.5 s of silence to every utterance, so
 joining sentences gave ~0.8 s gaps whatever the punctuation. `PauseShaper`

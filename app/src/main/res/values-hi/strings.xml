@@ -33,9 +33,10 @@
 
     <!-- Library screen -->
     <string name="library_add_book_cd">पुस्तक जोड़ें</string>
-    <string name="library_import_cta">EPUB / TXT / PDF आयात करें</string>
+    <string name="library_import_cta">EPUB / TXT / MD / PDF आयात करें</string>
     <string name="library_empty_title">अभी कोई पुस्तक नहीं</string>
-    <string name="library_empty_body">EPUB, TXT या PDF फ़ाइल आयात करें, फिर उसे इसी फ़ोन पर ऑडियोबुक में बदलें\nपूरी तरह ऑफ़लाइन, कुछ भी सेट अप करने की ज़रूरत नहीं।</string>
+    <string name="library_empty_body">EPUB, TXT, Markdown या PDF फ़ाइल आयात करें, फिर उसे इसी फ़ोन पर ऑडियोबुक में बदलें
+पूरी तरह ऑफ़लाइन, कुछ भी सेट अप करने की ज़रूरत नहीं।</string>
     <string name="library_delete_dialog_title">यह पुस्तक हटाएँ?</string>
     <string name="library_delete_dialog_body">“%1$s” और इसका सारा बना हुआ ऑडियो डिवाइस से हमेशा के लिए हट जाएगा।</string>
     <string name="library_deleted_snackbar">“%1$s” हटाया गया</string>
@@ -126,7 +127,7 @@
     <string name="settings_allow_background">पृष्ठभूमि में बिना रोक-टोक बनाने की अनुमति दें…</string>
     <string name="settings_crash_subject">Audiobook NightForge क्रैश रिपोर्ट</string>
     <string name="settings_share_crash">क्रैश रिपोर्ट साझा करें</string>
-    <string name="settings_about">Audiobook NightForge %1$s — EPUB/TXT/PDF पुस्तकों को पूरी तरह ऑफ़लाइन Paradee-8M-v1.3 (अंग्रेज़ी, हिंदी, फ़्रेंच और स्पैनिश में आठ आवाज़ें, 24 kHz) से .ogg/.m4a/.wav अध्यायों में बनाता है। निर्माण पृष्ठभूमि कार्य के रूप में चलता है और इसे केवल चार्जिंग स्थिति तक सीमित किया जा सकता है ताकि यह आपकी बैटरी को कभी न छुए।</string>
+    <string name="settings_about">Audiobook NightForge %1$s — EPUB/TXT/Markdown/PDF पुस्तकों को पूरी तरह ऑफ़लाइन Paradee-8M-v1.3 (अंग्रेज़ी, हिंदी, फ़्रेंच और स्पैनिश में आठ आवाज़ें, 24 kHz) से .ogg/.m4a/.wav अध्यायों में बनाता है। निर्माण पृष्ठभूमि कार्य के रूप में चलता है और इसे केवल चार्जिंग स्थिति तक सीमित किया जा सकता है ताकि यह आपकी बैटरी को कभी न छुए।</string>
     <string name="voice_label_af_heart">अमेरिकी महिला · प्रमुख</string>
     <string name="voice_label_bf_isabella">ब्रिटिश महिला</string>
     <string name="voice_label_am_puck">अमेरिकी पुरुष · चंचल</string>

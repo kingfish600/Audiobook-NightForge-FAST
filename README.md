@@ -1,6 +1,6 @@
 # Audiobook NightForge FAST
 
-Convert EPUB/TXT/PDF ebooks into audiobooks **fully offline, on your Android device** —
+Convert EPUB/TXT/Markdown/PDF ebooks into audiobooks **fully offline, on your Android device** —
 no server, no cloud, no account. FAST is a spin-off of
 [Audiobook NightForge](https://github.com/kingfish600/Audiobook-NightForge) that swaps
 sherpa-onnx for a single tiny model: **Paradee-8M-v1.3**, an 8M-parameter TTS distilled
@@ -18,15 +18,19 @@ from Kokoro-82M.
 
 | Build | APK | What it is |
 |---|---|---|
-| **Stable v1.1.1** | [NightForge-FAST-v1.1.1.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.1.1/NightForge-FAST-v1.1.1.apk) | Recommended for daily use |
-| **Beta v1.2.0-beta6** | [NightForge-FAST-v1.2.0-beta6.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta6/NightForge-FAST-v1.2.0-beta6.apk) | Test build: natural pauses, system TTS, reading/export/import UX fixes |
+| **Stable v1.2.0** | [NightForge-FAST-v1.2.0.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0/NightForge-FAST-v1.2.0.apk) | **Current stable release** — rolls up beta1–beta6 (pitch easing, natural pauses, system TTS, live-listening + read-along fixes, export fixes, Markdown, Back button) |
+| **Beta v1.2.0-beta6** | [NightForge-FAST-v1.2.0-beta6.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta6/NightForge-FAST-v1.2.0-beta6.apk) | Pre-release test build — same code as v1.2.0, separate beta package for testers |
 
 Sideload on arm64 Android 10+. Nothing is downloaded at runtime - the app has no
 internet permission at all. On GitHub each release also keeps its APK under
 **Assets** at the bottom of the release page; the links above go straight to the
 file.
 
-**Beta channel:** test builds are published as pre-releases. They install
+**v1.2.0** is the current stable release; detailed notes are in
+[RELEASE_NOTES.md](RELEASE_NOTES.md). `v1.2.0-beta6` is the same code in the beta
+package.
+
+**Beta channel:** future test builds are published as pre-releases. They install
 **alongside** the stable app as "NightForge FAST Beta"
 (`com.forge.nightforgefast.beta`) so testers can compare both - and can be
 removed without touching the stable app or its library.
@@ -52,24 +56,24 @@ removed without touching the stable app or its library.
 5. Or **listen live** without forging: the book is synthesized sentence by sentence
    while it plays, with skip controls and a saved position per book that survives
    app restarts.
-6. **Sentence-start pitch easing** (beta): the model is called per sentence, so
+6. **Sentence-start pitch easing**: the model is called per sentence, so
    every sentence restarts with a small rising inflection; the first 160 ms of
    each sentence can be lowered by 0-3 semitones (default 1.5) and slide back to
    normal pitch. Adjustable in Settings, 0 turns it off.
-7. **Natural pauses** (beta): the model leaves ~0.3 s lead-in and ~0.5 s tail
+7. **Natural pauses**: the model leaves ~0.3 s lead-in and ~0.5 s tail
    around every sentence; that dead air is trimmed to a 40 ms head and replaced
    with a punctuation-sized pause (400 ms at a full stop, less at `; : — ,`).
    Toggle in Settings.
-8. **System TTS engine** (beta): enable this app under Android Settings →
+8. **System TTS engine**: enable this app under Android Settings →
    Text-to-speech output and other reading apps can use its 8 voices too; each
    sentence gets the same pauses and pitch easing, at the system's speech rate
    (0.5-2x). Pitch requests are not applied yet.
-9. **Exports you can find** (beta): default and chosen-folder exports both
+9. **Exports you can find**: default and chosen-folder exports both
    place the single-file `.m4b` next to the chapters; destination shown before
    export and confirmed with full path after; re-exporting replaces the old file
    (in place for a chosen folder, existing MediaStore row in the Music library);
    short books export fine (moov-before-mdat MP4s handled).
-10. **Markdown + smoother import & navigation** (beta): import `.md`/`.markdown`
+10. **Markdown + smoother import & navigation**: import `.md`/`.markdown`
     with formatting stripped (headings become chapters; code blocks, images and
     URLs skipped — on some ROMs keep `.md` out of Download, where the system
     picker hides it); imported books open straight away and un-forged cards
