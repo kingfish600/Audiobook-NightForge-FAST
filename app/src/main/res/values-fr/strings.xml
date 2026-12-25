@@ -61,7 +61,7 @@
     <string name="book_all_chapters_forged">"  Tous les chapitres générés ✓"</string>
     <string name="book_continue_forging">"  Continuer la génération"</string>
     <string name="book_forge_audiobook">"  Générer le livre audio"</string>
-    <string name="book_exported_chapters">%1$d chapitre(s) exporté(s)</string>
+    <string name="book_exported_chapters">%1$d chapitre(s) exporté(s) vers %2$s</string>
     <string name="book_nothing_exported">Rien n\'a été exporté — aucun fichier de chapitre terminé trouvé</string>
     <string name="book_export_chapters_button">Exporter %1$d chapitre(s) vers la bibliothèque Musique</string>
     <string name="book_m4b_partial_summary">Lot partiel : %1$d/%2$d · %3$s</string>
@@ -69,7 +69,7 @@
     <string name="book_m4b_forging">"  Génération du lot…"</string>
     <string name="book_m4b_export_full">" Exporter un .m4b unique (avec chapitres)"</string>
     <string name="book_m4b_export_partial">" Exporter .m4b — partiel (%1$d/%2$d)"</string>
-    <string name="book_m4b_saved">Livre audio en fichier unique enregistré</string>
+    <string name="book_m4b_saved">Livre audio unique enregistré : %1$s</string>
     <string name="book_m4b_export_failed">Échec de l\'export m4b : %1$s</string>
     <string name="book_m4b_open_destination_failed">Impossible d\'ouvrir la destination</string>
     <string name="book_m4b_no_file_error">le lot n\'a produit aucun fichier</string>
@@ -115,8 +115,8 @@
     <string name="settings_codec_wav_desc">WAV : non compressé — fidélité maximale, fichiers énormes. À réserver de préférence aux contenus courts où la qualité compte plus que l\'espace de stockage.</string>
     <string name="settings_codec_aac_desc">AAC (.m4a) : lisible partout. S\'applique aux prochains rendus.</string>
     <string name="settings_export_folder_title">Dossier d\'export</string>
-    <string name="settings_export_folder_custom">Dossier personnalisé sélectionné (les chapitres sont placés dans un sous-dossier par livre).</string>
-    <string name="settings_export_folder_default">Par défaut : Music/AudiobookForge dans la bibliothèque musicale partagée.</string>
+    <string name="settings_export_folder_custom">Dossier personnalisé sélectionné : les chapitres et le .m4b unique y sont enregistrés dans un sous-dossier par livre.</string>
+    <string name="settings_export_folder_default">Par défaut : les chapitres vont dans Music/Audiobook NightForge/ (un sous-dossier par livre) ; le .m4b unique demande où l\'enregistrer.</string>
     <string name="settings_choose_folder">Choisir un dossier personnalisé…</string>
     <string name="settings_change_folder">Changer de dossier…</string>
     <string name="settings_use_default_folder">Utiliser celui par défaut</string>
@@ -162,4 +162,7 @@
     <string name="settings_pauses_label">Réduire les silences entre les phrases</string>
     <string name="settings_pauses_description">Le modèle laisse environ 0,3 s de silence avant et 0,5 s après chaque phrase. Ceci retire ce vide et insère une pause selon la ponctuation : environ 0,4 s à un point, moins aux virgules et tirets. S\'applique à l\'écoute en direct et aux futurs rendus.</string>
     <string name="settings_system_voice_note">Fonctionne aussi comme voix système Android. Activez cette app dans Paramètres → Sortie synthèse vocale, puis d\'autres applis de lecture pourront utiliser ses voix.</string>
+    <string name="book_export_chapters_button_custom">Exporter %1$d chapitre(s) vers le dossier choisi</string>
+    <string name="book_export_dest_default">Les chapitres vont dans %1$s. Le .m4b unique demande où l\'enregistrer.</string>
+    <string name="book_export_dest_custom">Les chapitres et le .m4b unique vont dans %1$s.</string>
 </resources>

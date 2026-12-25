@@ -76,6 +76,7 @@ fun BookDetailScreen(bookId: String?) {
     val book = books.firstOrNull { it.id == bookId }
     val conversion by container.conversion.state.collectAsState()
     val settings by container.settings.requireCharging.collectAsState()
+    val exportTree by container.settings.exportTreeUri.collectAsState()
 
     if (book == null) {
         Column(Modifier.fillMaxSize().padding(24.dp)) { Text(stringResource(R.string.book_not_found)) }
@@ -87,6 +88,14 @@ fun BookDetailScreen(bookId: String?) {
     val runningElsewhere = (conversion as? ConversionState.Running)?.takeIf { it.bookId != book.id }
     val workState = com.forge.nightforgefast.ui.queue.rememberWorkState(book.id)
     val queued = workState == androidx.work.WorkInfo.State.ENQUEUED
+    // Human-readable export destination (chosen folder/<Book Title> or the
+    // default Music folder), shown before the export buttons and in snackbars.
+    val exportDest = remember(exportTree, book.id) {
+        com.forge.nightforgefast.audio.BookExporter.destinationLabel(
+            book.title,
+            exportTree?.let { com.forge.nightforgefast.audio.BookExporter.treeRootName(context, it) },
+        )
+    }
 
     val snackbar = remember { SnackbarHostState() }
     val snackbarScope = rememberCoroutineScope()
@@ -103,9 +112,11 @@ fun BookDetailScreen(bookId: String?) {
                         src.inputStream().use { it.copyTo(out) }
                     } ?: error(context.getString(R.string.book_m4b_open_destination_failed))
                 }.onSuccess {
+                    val savedName = com.forge.nightforgefast.audio.BookExporter
+                        .documentDisplayName(context, uri) ?: src.name
                     src.delete()
                     pendingM4b = null
-                    snackbar.showSnackbar(context.getString(R.string.book_m4b_saved))
+                    snackbar.showSnackbar(context.getString(R.string.book_m4b_saved, savedName))
                 }.onFailure { t ->
                     snackbar.showSnackbar(
                         context.getString(R.string.book_m4b_export_failed, t.message ?: t.javaClass.simpleName)
@@ -485,6 +496,16 @@ fun BookDetailScreen(bookId: String?) {
                             }
                             if (book.doneCount > 0) {
                                 Spacer(Modifier.height(8.dp))
+                                Text(
+                                    stringResource(
+                                        if (exportTree != null) R.string.book_export_dest_custom
+                                        else R.string.book_export_dest_default,
+                                        exportDest,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.height(6.dp))
                                 OutlinedButton(
                                     onClick = {
                                         snackbarScope.launch {
@@ -497,13 +518,21 @@ fun BookDetailScreen(bookId: String?) {
                                                 )
                                             }
                                             snackbar.showSnackbar(
-                                                if (count > 0) context.getString(R.string.book_exported_chapters, count)
+                                                if (count > 0) context.getString(R.string.book_exported_chapters, count, exportDest)
                                                 else context.getString(R.string.book_nothing_exported)
                                             )
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                ) { Text(stringResource(R.string.book_export_chapters_button, book.doneCount)) }
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            if (exportTree != null) R.string.book_export_chapters_button_custom
+                                            else R.string.book_export_chapters_button,
+                                            book.doneCount,
+                                        )
+                                    )
+                                }
 
                                 Spacer(Modifier.height(8.dp))
                                 if (!com.forge.nightforgefast.audio.M4bExporter.requiresAac(book)) {
@@ -514,12 +543,12 @@ fun BookDetailScreen(bookId: String?) {
                                             m4bExporting = true
                                             snackbarScope.launch {
                                                 try {
+                                                    val safeTitle = book.title
+                                                        .replace(Regex("[\\\\/:*?\"<>|\u0000-\u001F]"), "_")
+                                                        .trim().ifEmpty { context.getString(R.string.book_m4b_default_filename) }
                                                     val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                                         runCatching {
                                                             val stamp = System.currentTimeMillis()
-                                                            val safeTitle = book.title
-                                                                .replace(Regex("[\\\\/:*?\"<>|\u0000-\u001F]"), "_")
-                                                                .trim().ifEmpty { context.getString(R.string.book_m4b_default_filename) }
                                                             val tmp = java.io.File(context.cacheDir, "$safeTitle-$stamp.m4b")
                                                             com.forge.nightforgefast.audio.M4bExporter.export(
                                                                 book,
@@ -537,11 +566,10 @@ fun BookDetailScreen(bookId: String?) {
                                                             )
                                                         }
                                                     }
-                                                    pendingM4b = res.file
                                                     val suffix = if (res.chapters < book.chapters.size)
                                                         ".Part${res.chapters}of${book.chapters.size}.m4b" else ".m4b"
-                                                    m4bLauncher.launch("${book.title}$suffix")
-                                                    snackbar.showSnackbar(
+                                                    val exportName = "$safeTitle$suffix"
+                                                    val summary =
                                                         if (res.chapters < book.chapters.size)
                                                             context.getString(
                                                                 R.string.book_m4b_partial_summary,
@@ -555,7 +583,38 @@ fun BookDetailScreen(bookId: String?) {
                                                                 res.chapters,
                                                                 res.anatomy,
                                                             )
-                                                    )
+                                                    val tree = container.settings.exportTreeUri.value
+                                                    if (tree != null) {
+                                                        // A custom export folder is set: write the
+                                                        // single file there too, in the same
+                                                        // per-book sub-folder as the chapters.
+                                                        val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                            com.forge.nightforgefast.audio.BookExporter.exportSingleFileToTree(
+                                                                book.title, res.file, context, tree, exportName,
+                                                            )
+                                                        }
+                                                        if (saved) {
+                                                            res.file.delete()
+                                                            pendingM4b = null
+                                                            snackbar.showSnackbar(
+                                                                context.getString(
+                                                                    R.string.book_m4b_saved,
+                                                                    "$exportDest/$exportName",
+                                                                )
+                                                            )
+                                                        } else {
+                                                            // Chosen folder is no longer writable
+                                                            // (permission revoked, card removed...):
+                                                            // fall back to the system save picker.
+                                                            pendingM4b = res.file
+                                                            m4bLauncher.launch(exportName)
+                                                            snackbar.showSnackbar(summary)
+                                                        }
+                                                    } else {
+                                                        pendingM4b = res.file
+                                                        m4bLauncher.launch(exportName)
+                                                        snackbar.showSnackbar(summary)
+                                                    }
                                                 } catch (t: Throwable) {
                                                     snackbar.showSnackbar(t.message ?: t.javaClass.simpleName)
                                                 } finally {

@@ -19,7 +19,7 @@ from Kokoro-82M.
 | Build | APK | What it is |
 |---|---|---|
 | **Stable v1.1.1** | [NightForge-FAST-v1.1.1.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.1.1/NightForge-FAST-v1.1.1.apk) | Recommended for daily use |
-| **Beta v1.2.0-beta4** | [NightForge-FAST-v1.2.0-beta4.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta4/NightForge-FAST-v1.2.0-beta4.apk) | Test build: natural pauses, system TTS, live-listening fixes |
+| **Beta v1.2.0-beta5** | [NightForge-FAST-v1.2.0-beta4.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta5/NightForge-FAST-v1.2.0-beta5.apk) | Test build: natural pauses, system TTS, live-listening + export fixes |
 
 Sideload on arm64 Android 10+. Nothing is downloaded at runtime - the app has no
 internet permission at all. On GitHub each release also keeps its APK under
@@ -41,7 +41,12 @@ removed without touching the stable app or its library.
      (English lexicon + a 0.9 MB OOV neural G2P for unknown words),
    - phonemes → **Paradee** ONNX inference (24 kHz float PCM),
    - PCM → AAC-LC (or Opus/WAV) via `MediaCodec`, muxed per chapter.
-4. Play chapters in-app (Media3), export them, or remux the whole book into one `.m4b`.
+4. Play chapters in-app (Media3), export them as `.m4a` files, or remux the whole
+   book into one `.m4b`. Exports go to `Music/Audiobook NightForge/<Book Title>/`
+   in the shared music library, or to a folder you choose in Settings → Export
+   folder (chapters and the single-file `.m4b` both land in a sub-folder per
+   book there). The book screen states the destination and every export confirms
+   the exact path.
 5. Or **listen live** without forging: the book is synthesized sentence by sentence
    while it plays, with skip controls and a saved position per book that survives
    app restarts.
@@ -57,6 +62,10 @@ removed without touching the stable app or its library.
    Text-to-speech output and other reading apps can use its 8 voices too; each
    sentence gets the same pauses and pitch easing, at the system's speech rate
    (0.5-2x). Pitch requests are not applied yet.
+9. **Exports you can find** (beta): a chosen export folder receives the
+   single-file `.m4b` as well as the chapters; destination shown before export
+   and confirmed with full path after; re-exporting replaces the old file in
+   place (works on devices whose Documents provider forbids delete).
 
 ## What replaced sherpa
 

@@ -1,14 +1,49 @@
-**Download APK (beta test build):** [NightForge-FAST-v1.2.0-beta4.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta4/NightForge-FAST-v1.2.0-beta4.apk) — 57 MB · arm64 · Android 10+
+**Download APK (beta test build):** [NightForge-FAST-v1.2.0-beta5.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta5/NightForge-FAST-v1.2.0-beta5.apk) — 57 MB · arm64 · Android 10+
 
 ---
 
-# NightForge FAST v1.2.0-beta4 — test build
+# NightForge FAST v1.2.0-beta5 — test build
 
 Two prototypes from the r/tts [SC Kokoro thread](https://www.reddit.com/r/tts/comments/1yn6z00/) idea review:
-**natural pauses** and a **system-wide TTS engine**, plus live-listening fixes in
-beta3 and beta4. Installs **alongside** the stable NightForge FAST app as
+**natural pauses** and a **system-wide TTS engine**, plus live-listening and
+export fixes in beta3–beta5. Installs **alongside** the stable NightForge FAST app as
 "NightForge FAST Beta" (`com.forge.nightforgefast.beta`); your stable app and
 library are untouched.
+
+## Fixed in beta5 — exported files are where the app says they are
+
+Reported: *"I couldn't find where the single file m4a is. I did try the custom
+selectable location."*
+
+- **A chosen export folder now gets the single-file `.m4b` too**, not just the
+  chapters. Settings → Export folder → *Choose a custom folder…* and both land
+  in `<chosen folder>/<Book Title>/` (`001 - Chapter.m4a`, … and
+  `<Book Title>.m4b`), without a save dialog.
+  Before, the single-file export ignored the custom folder and always opened
+  Android's "save to" picker, which could drop it in Downloads or the folder
+  root while the chapters were inside `<chosen folder>/<Book Title>/`.
+- **The destination is stated before and after export.** The book screen now
+  shows e.g. *"Chapters and the single-file .m4b go to Documents/smoke-book."*
+  (or *"Chapters go to Music/Audiobook NightForge/smoke-book. The single-file
+  .m4b asks where to save."* for the default), the chapters button says *"to
+  chosen folder"* when one is set, and the confirmation names the path:
+  *"Exported 3 chapter(s) to Documents/smoke-book"* / *"Single-file audiobook
+  saved: Documents/smoke-book/smoke-book.m4b"*.
+- **Corrected the default folder text**: it said `Music/AudiobookForge`; the
+  real path is `Music/Audiobook NightForge/<Book Title>/`.
+- **Re-exporting replaces the earlier copy in place.** On some devices (seen on
+  the tablet) Android's Documents provider refuses delete ("Delete not
+  supported"), which made a second chapter export / `.m4b` export fail or fall
+  back to the save picker. Existing files are now overwritten via `"wt"`; the
+  `.m4b` still carries its chapter marks.
+- Note on names: chapter files are `.m4a`; the single-file audiobook is `.m4b`
+  (AAC audio inside MP4 with chapter markers — some players accept renaming it
+  to `.m4a`). If you only want one file, it is the `.m4b` export.
+- Verified on the tablet: custom folder → no dialog, files under
+  `Documents/smoke-book/`, mtime updated on re-export, valid `chpl` atom
+  (`Chapter 1/2/3`); default folder → chapters in
+  `Music/Audiobook NightForge/smoke-book/`, single-file opens the picker.
+  4 new unit tests (141 total).
 
 ## Fixed in beta4 — read-along highlight trailing the voice
 

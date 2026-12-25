@@ -66,7 +66,8 @@ conversion/            ConversionController StateFlow<ConversionState>
 audio/                 AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps,
                        ProsodyShaper (sentence-start pitch easing, see below),
                        PauseShaper (trim dead air + punctuation pauses, below),
-                       BookExporter, M4bExporter (+ Nero chpl chapter atom)
+                       BookExporter (chapters/.m4b to Music or chosen folder),
+                       M4bExporter (+ Nero chpl chapter atom)
 playback/PlayerController  Media3 + preview player
 playback/RealtimePlayerController  live listening: producer coroutine (G2P+Paradee)
                        -> Channel<Piece> -> consumer -> streaming AudioTrack;
@@ -129,6 +130,28 @@ text with `TextOps.sentences`, streams each sentence's shaped PCM16 to the
 callback in `getMaxBufferSize()` blocks and calls `done()`. `speechRate`
 100→1.0x clamped 0.5–2.0x; pitch ignored. `probe/TtsProbeActivity` exercises it
 through the public `TextToSpeech` API with an explicit engine package.
+
+## Exports (`BookExporter`, `M4bExporter`)
+
+- **Default** (no custom folder): chapters via MediaStore into
+  `Music/Audiobook NightForge/<sanitized Book Title>/`; the single-file `.m4b`
+  uses the system save picker (`CreateDocument("audio/x-m4b")`), so the user
+  picks its location.
+- **Custom folder** (Settings → Export folder, persisted SAF tree): chapters and
+  the single-file `.m4b` both go to `<tree>/<sanitized Book Title>/`
+  (`001 - Chapter.m4a`…, `<Book Title>.m4b`), no picker.
+- `BookExporter.destinationLabel` / `treeRootName` produce the human path shown
+  on the book screen (`Chapters and the single-file .m4b go to
+  Documents/smoke-book.`) and in snackbars (`Exported 3 chapter(s) to …`,
+  `Single-file audiobook saved: …`); `defaultMusicFolder` is the single source
+  for the real default path.
+- **Replacement must not rely on `delete()`**: on some providers (Onn tablet,
+  Android 14) deleting inside Documents throws `UnsupportedOperationException:
+  Delete not supported`. `writeDocument` first opens an existing document with
+  mode `"wt"` and only falls back to delete+create.
+- `M4bExporter` builds the `.m4b` in `cacheDir` and injects the Nero `chpl`
+  atom; the cache file is copied to the destination and deleted (or kept for the
+  picker while the dialog is open).
 
 ## Beta channel
 

@@ -62,7 +62,7 @@
     <string name="book_all_chapters_forged">"  सभी अध्याय तैयार ✓"</string>
     <string name="book_continue_forging">"  बनाना जारी रखें"</string>
     <string name="book_forge_audiobook">"  ऑडियोबुक बनाएँ"</string>
-    <string name="book_exported_chapters">%1$d अध्याय निर्यात किए</string>
+    <string name="book_exported_chapters">%1$d अध्याय %2$s में निर्यात किए</string>
     <string name="book_nothing_exported">कुछ भी निर्यात नहीं हुआ — कोई तैयार अध्याय फ़ाइल नहीं मिली</string>
     <string name="book_export_chapters_button">%1$d अध्याय म्यूज़िक लाइब्रेरी में निर्यात करें</string>
     <string name="book_m4b_partial_summary">आंशिक बंडल: %1$d/%2$d · %3$s</string>
@@ -70,7 +70,7 @@
     <string name="book_m4b_forging">"  बंडल बनाया जा रहा है…"</string>
     <string name="book_m4b_export_full">" एकल फ़ाइल .m4b निर्यात करें (अध्यायों सहित)"</string>
     <string name="book_m4b_export_partial">" .m4b निर्यात करें — आंशिक (%1$d/%2$d)"</string>
-    <string name="book_m4b_saved">एकल फ़ाइल ऑडियोबुक सहेजी गई</string>
+    <string name="book_m4b_saved">एकल-फ़ाइल ऑडियोबुक सहेजी गई: %1$s</string>
     <string name="book_m4b_export_failed">m4b निर्यात विफल: %1$s</string>
     <string name="book_m4b_open_destination_failed">गंतव्य नहीं खोला जा सका</string>
     <string name="book_m4b_no_file_error">बंडल से कोई फ़ाइल नहीं बनी</string>
@@ -116,8 +116,8 @@
     <string name="settings_codec_wav_desc">WAV: असंपीड़ित — अधिकतम फ़िडेलिटी, बहुत बड़ी फ़ाइलें। छोटी सामग्री के लिए सबसे अच्छा, जहाँ गुणवत्ता स्टोरेज से ज़्यादा मायने रखती है।</string>
     <string name="settings_codec_aac_desc">AAC (.m4a): हर जगह चलता है। आगे के रेंडर पर लागू होगा।</string>
     <string name="settings_export_folder_title">निर्यात फ़ोल्डर</string>
-    <string name="settings_export_folder_custom">कस्टम फ़ोल्डर चुना गया (अध्याय हर पुस्तक के लिए सब-फ़ोल्डर में सहेजे जाते हैं)।</string>
-    <string name="settings_export_folder_default">डिफ़ॉल्ट: साझा म्यूज़िक लाइब्रेरी में Music/AudiobookForge।</string>
+    <string name="settings_export_folder_custom">कस्टम फ़ोल्डर चुना गया: अध्याय और एकल-फ़ाइल .m4b उसके अंदर हर पुस्तक के सब-फ़ोल्डर में सहेजे जाते हैं।</string>
+    <string name="settings_export_folder_default">डिफ़ॉल्ट: अध्याय Music/Audiobook NightForge/ में जाते हैं (हर पुस्तक का सब-फ़ोल्डर); एकल-फ़ाइल .m4b पूछता है कहाँ सहेजना है।</string>
     <string name="settings_choose_folder">कस्टम फ़ोल्डर चुनें…</string>
     <string name="settings_change_folder">फ़ोल्डर बदलें…</string>
     <string name="settings_use_default_folder">डिफ़ॉल्ट रखें</string>
@@ -163,4 +163,7 @@
     <string name="settings_pauses_label">वाक्यों के बीच रुकावटें छोटी करें</string>
     <string name="settings_pauses_description">मॉडल हर वाक्य से पहले लगभग 0.3 से. और बाद में 0.5 से. की चुप्पी छोड़ता है। यह उस खाली समय को हटाकर विराम-चिह्न के अनुसार ठहराव डालता है: पूर्ण विराम पर लगभग 0.4 से., अल्पविराम और डैश पर कम। लाइव सुनने और आगे के रेंडर पर लागू।</string>
     <string name="settings_system_voice_note">Android सिस्टम आवाज़ के रूप में भी काम करता है। Settings → Text-to-speech output में इस ऐप को चालू करें, फिर दूसरे पढ़ने वाले ऐप भी इसकी आवाज़ें इस्तेमाल कर सकते हैं।</string>
+    <string name="book_export_chapters_button_custom">%1$d अध्याय चुने गए फ़ोल्डर में निर्यात करें</string>
+    <string name="book_export_dest_default">अध्याय %1$s में जाते हैं। एकल-फ़ाइल .m4b पूछता है कहाँ सहेजना है।</string>
+    <string name="book_export_dest_custom">अध्याय और एकल-फ़ाइल .m4b %1$s में जाते हैं।</string>
 </resources>

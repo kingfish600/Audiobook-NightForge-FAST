@@ -62,7 +62,7 @@
     <string name="book_all_chapters_forged">"  All chapters forged ✓"</string>
     <string name="book_continue_forging">"  Continue forging"</string>
     <string name="book_forge_audiobook">"  Forge audiobook"</string>
-    <string name="book_exported_chapters">Exported %1$d chapter(s)</string>
+    <string name="book_exported_chapters">Exported %1$d chapter(s) to %2$s</string>
     <string name="book_nothing_exported">Nothing exported — no finished chapter files found</string>
     <string name="book_export_chapters_button">Export %1$d chapter(s) to Music library</string>
     <string name="book_m4b_partial_summary">Partial bundle: %1$d/%2$d · %3$s</string>
@@ -70,7 +70,7 @@
     <string name="book_m4b_forging">"  Forging bundle…"</string>
     <string name="book_m4b_export_full">" Export single-file .m4b (with chapters)"</string>
     <string name="book_m4b_export_partial">" Export .m4b — partial (%1$d/%2$d)"</string>
-    <string name="book_m4b_saved">Single-file audiobook saved</string>
+    <string name="book_m4b_saved">Single-file audiobook saved: %1$s</string>
     <string name="book_m4b_export_failed">m4b export failed: %1$s</string>
     <string name="book_m4b_open_destination_failed">Could not open destination</string>
     <string name="book_m4b_no_file_error">bundle produced no file</string>
@@ -127,8 +127,8 @@
     <string name="settings_codec_wav_desc">WAV: uncompressed — maximum fidelity, enormous files. Best reserved for short content where quality matters more than storage.</string>
     <string name="settings_codec_aac_desc">AAC (.m4a): plays everywhere. Applies to future renders.</string>
     <string name="settings_export_folder_title">Export folder</string>
-    <string name="settings_export_folder_custom">Custom folder selected (chapters land in a sub-folder per book).</string>
-    <string name="settings_export_folder_default">Default: Music/AudiobookForge in the shared music library.</string>
+    <string name="settings_export_folder_custom">Custom folder selected: chapters and the single-file .m4b are saved in a sub-folder per book inside it.</string>
+    <string name="settings_export_folder_default">Default: chapters go to Music/Audiobook NightForge/ (a sub-folder per book); the single-file .m4b asks where to save.</string>
     <string name="settings_choose_folder">Choose a custom folder…</string>
     <string name="settings_change_folder">Change folder…</string>
     <string name="settings_use_default_folder">Use default</string>
@@ -166,4 +166,7 @@
     <string name="settings_pauses_label">Trim pauses between sentences</string>
     <string name="settings_pauses_description">The model leaves about 0.3 s of silence before and 0.5 s after every sentence. This trims that dead air and inserts a punctuation-sized pause instead: about 0.4 s at a full stop, less at commas and dashes. Applies to live listening and future renders.</string>
     <string name="settings_system_voice_note">Also works as an Android system voice. Enable this app in Settings → Text-to-speech output and other reading apps can use its voices too.</string>
+    <string name="book_export_chapters_button_custom">Export %1$d chapter(s) to chosen folder</string>
+    <string name="book_export_dest_default">Chapters go to %1$s. The single-file .m4b asks where to save.</string>
+    <string name="book_export_dest_custom">Chapters and the single-file .m4b go to %1$s.</string>
 </resources>

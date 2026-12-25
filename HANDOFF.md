@@ -46,8 +46,8 @@ its UI flow: same screen/worker shape, new engine.
 | Front | State |
 |---|---|
 | Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
-| Beta app | **v1.2.0-beta4** (versionCode 8), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3); **read-along highlight in sync** (beta4). Published as GitHub **pre-release** `v1.2.0-beta4` (`NightForge-FAST-v1.2.0-beta4.apk`); tested on tablet |
-| Tests | **137 unit tests pass** (`:app:testDebugUnitTest`) |
+| Beta app | **v1.2.0-beta5** (versionCode 9), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3); **read-along highlight in sync** (beta4); **export destination fix** (beta5). Published as GitHub **pre-release** `v1.2.0-beta5` (`NightForge-FAST-v1.2.0-beta5.apk`); tested on tablet |
+| Tests | **141 unit tests pass** (`:app:testDebugUnitTest`) |
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
 | Signing | Dedicated release key `tools/keys/nightforge-fast-release.jks` (password in `nightforge-fast-release-CREDENTIALS.txt` beside it); `keystore.properties` points to it and is gitignored. Both channels are signed with it |
@@ -112,11 +112,13 @@ tts/             SpeechEngine; ParadeeEngine (ORT session, asset copy + sha256,
 conversion/      ConversionController (StateFlow); ConversionWorker (foreground
                  WorkManager, URGENT_AUDIO priority, wake locks)
 audio/           AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps,
-                 BookExporter, M4bExporter + Nero chpl injection
+                 ProsodyShaper, PauseShaper, BookExporter (chapters + .m4b to
+                 Music or chosen SAF folder), M4bExporter + Nero chpl injection
 playback/        PlayerController (Media3 + preview)
 ui/              ForgeRoot, Library/BookDetail/Settings screens, ForgeNightActivity,
                  MiniPlayer, theme
-probe/           EngineProbeActivity (adb-only developer probe)
+probe/           EngineProbeActivity, TtsProbeActivity (adb-only developer probes)
+tts/NightForgeTtsService  Android system TTS engine (TextToSpeechService)
 di/              AppContainer (hand-rolled), AppSettings
 ```
 
@@ -251,7 +253,27 @@ Two threads is the sweet spot on both; the default setting is 2.
     also restarts the current sentence if voice/speed changes while playing
     (otherwise the channel's queued sentences delay it). `Log.i("Realtime", ...)`
     per sentence is the diagnostic for this.
-12. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
+12. **Export destinations (beta5)**: reported bug - *"couldn't find where the
+    single file m4a is. I did try the custom selectable location."* Cause: the
+    single-file `.m4b` export ignored the custom export folder and always opened
+    the system save picker (which could land in Downloads or the folder root),
+    while chapters went to `<chosen>/<Book Title>/`; the Settings default text
+    also said `Music/AudiobookForge` while the real path was
+    `Music/Audiobook NightForge/<Title>`. Fixed:
+    `BookExporter.exportSingleFileToTree` writes the `.m4b` into the chosen
+    folder's per-book sub-folder when a tree is set; `destinationLabel` shown
+    before the buttons and in snackbars (`Exported N chapter(s) to <dest>`,
+    `Single-file audiobook saved: <dest>/<file>`); button says "to chosen
+    folder"; default Settings text corrected. Also re-export on the Onn tablet
+    exposed `UnsupportedOperationException: Delete not supported` from
+    `ContentResolver.delete` inside Documents -> `writeDocument` overwrites
+    existing docs with mode `"wt"` and only falls back to delete+create. Note
+    the single file is `.m4b`, not `.m4a` (chapters are `.m4a`).
+    Verified on tablet: custom folder wrote `Documents/smoke-book/smoke-book.m4b`
+    + 3 `.m4a` with no picker, re-export updated mtime, `chpl` has Chapter 1-3;
+    default mode exported to `Music/Audiobook NightForge/smoke-book/` and `.m4b`
+    opened the picker. Test exports cleaned up; folder reset to default.
+13. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
     ideas worth taking (pause policy, system TTS) were both implemented in
     beta2. Not portable/useful: OpenCL Kokoro-82M runtime (Paradee 8M is already
     faster on CPU), eSpeak G2P, Rubber Band, native pitch (Paradee has no pitch
@@ -301,10 +323,19 @@ Two threads is the sweet spot on both; the default setting is 2.
     so the same probe works for stable and `.beta`; on Android 16 it goes through
     the system TextToSpeechManager session (`dumpsys activity services <pkg>`
     shows the binding from `system`).
+13. **SAF delete is not universally supported.** The Onn tablet's Documents
+    provider throws `UnsupportedOperationException: Delete not supported` for
+    `ContentResolver.delete()` on app-created files in `Documents`. Export
+    replacement therefore opens the existing document with mode `"wt"` first
+    (`BookExporter.writeDocument`); only if that fails try delete+create. This
+    also applies to re-exporting chapters, not just the `.m4b`.
+    Also: quote paths with spaces inside `adb shell "ls '...'"` (quotes are lost
+    when passed unquoted through adb shell args).
 
 ## 10. Version history (git log)
 
 ```
+v1.2.0-beta5: export destinations (custom folder gets .m4b too; paths shown; in-place replace on SAF)
 v1.2.0-beta4: read-along highlight in sync (marks before blocking write) + stale-write hardening
 v1.2.0-beta3: live listening picks up voice/speed changes on resume / mid-play
 v1.2.0-beta2: pause normalisation (PauseShaper + Settings toggle) and system TTS
