@@ -59,7 +59,10 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
         if (uri != null) {
             scope.launch {
                 when (val r = container.library.import(uri)) {
-                    is LibraryRepository.ImportResult.Success -> {}
+                    // Open the new book's page straight away: the voice choice
+                    // and the "Forge audiobook" button are there, so nobody is
+                    // left staring at a 0/N card waiting for something to happen.
+                    is LibraryRepository.ImportResult.Success -> onOpenBook(r.book.id)
                     is LibraryRepository.ImportResult.Error -> snackbar.showSnackbar(r.message)
                 }
             }
@@ -71,7 +74,12 @@ fun LibraryScreen(onOpenBook: (String) -> Unit) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
-                    importLauncher.launch(arrayOf("application/epub+zip", "text/plain", "application/pdf", "application/octet-stream"))
+                    importLauncher.launch(
+                        arrayOf(
+                            "application/epub+zip", "text/plain", "text/markdown", "text/x-markdown",
+                            "application/pdf", "application/octet-stream",
+                        )
+                    )
                 },
                 icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.library_add_book_cd)) },
                 text = { Text(stringResource(R.string.library_import_cta)) },
@@ -164,6 +172,13 @@ private fun BookCard(book: Book, queued: Boolean, onClick: () -> Unit, onDelete:
                     Spacer(Modifier.height(4.dp))
                     Text(
                         stringResource(R.string.queue_badge),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else if (book.doneCount == 0 && book.chapters.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.library_card_tap_to_forge),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )

@@ -60,6 +60,52 @@ object BookExporter {
     }
 
     /**
+     * Writes the single-file `.m4b` [source] into the default music folder
+     * (Music/Audiobook NightForge/<Book Title>/), next to the chapter exports.
+     * Returns true on success; the caller falls back to the save picker on
+     * false (e.g. a provider that refuses `.m4b` in the audio collection).
+     */
+    fun exportSingleFileToMediaStore(
+        bookTitle: String,
+        source: File,
+        context: Context,
+        fileName: String,
+    ): Boolean {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, fileName)
+            put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, defaultMusicFolder(bookTitle))
+            put(MediaStore.Audio.Media.IS_PENDING, 1)
+        }
+        deleteExistingMediaRow(context, defaultMusicFolder(bookTitle), fileName)
+        val uri = runCatching {
+            resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+        }.onFailure {
+            android.util.Log.w(TAG_BOOK_EXPORTER, "m4b MediaStore insert failed", it)
+        }.getOrNull() ?: return false
+        return try {
+            val copied = runCatching {
+                resolver.openOutputStream(uri)?.use { out ->
+                    source.inputStream().use { it.copyTo(out) }
+                } != null
+            }.getOrDefault(false)
+            if (!copied) {
+                runCatching { resolver.delete(uri, null, null) }
+                return false
+            }
+            values.clear()
+            values.put(MediaStore.Audio.Media.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            true
+        } catch (t: Throwable) {
+            android.util.Log.w(TAG_BOOK_EXPORTER, "m4b MediaStore write failed", t)
+            runCatching { resolver.delete(uri, null, null) }
+            false
+        }
+    }
+
+    /**
      * Writes the single-file `.m4b` [source] into the chosen SAF folder, in the
      * same per-book sub-folder the chapters use (<tree>/<Book Title>/[fileName]),
      * replacing an earlier copy. Returns true on success.
@@ -162,12 +208,16 @@ object BookExporter {
         for (chapter in book.chapters) {
             val src = chapter.audioFile?.let { File(audioDir, it) } ?: continue
             if (!src.isFile) continue
+            val name = docName(chapter.index, chapter.title, src)
             val values = ContentValues().apply {
-                put(MediaStore.Audio.Media.DISPLAY_NAME, docName(chapter.index, chapter.title, src))
+                put(MediaStore.Audio.Media.DISPLAY_NAME, name)
                 put(MediaStore.Audio.Media.MIME_TYPE, mimeFor(src.name))
                 put(MediaStore.Audio.Media.RELATIVE_PATH, relDir)
                 put(MediaStore.Audio.Media.IS_PENDING, 1)
             }
+            // Replace an earlier export of the same chapter instead of letting
+            // MediaStore create "name (1).m4a" copies.
+            deleteExistingMediaRow(context, relDir, name)
             val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values) ?: continue
             try {
                 resolver.openOutputStream(uri)?.use { out ->
@@ -225,6 +275,25 @@ object BookExporter {
             }
         }
         return null
+    }
+
+    /**
+     * Deletes an earlier MediaStore audio row for [displayName] in [relDir]
+     * (the same book/chapter exported before), so repeated exports replace the
+     * file instead of piling up "name (1).m4a" duplicates. Only rows the app
+     * owns can be removed; failure is harmless and means a duplicate may appear.
+     */
+    private fun deleteExistingMediaRow(context: Context, relDir: String, displayName: String) {
+        val dir = if (relDir.endsWith("/")) relDir else "$relDir/"
+        runCatching {
+            context.contentResolver.delete(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                "${MediaStore.Audio.Media.RELATIVE_PATH}=? AND ${MediaStore.Audio.Media.DISPLAY_NAME}=?",
+                arrayOf(dir, displayName),
+            )
+        }.onFailure {
+            android.util.Log.w(TAG_BOOK_EXPORTER, "MediaStore replace failed for $displayName", it)
+        }
     }
 
     // ---------- helpers ----------

@@ -36,7 +36,7 @@ di/UiLanguage          interface language choice (SYSTEM/EN/HI/FR/ES)
 di/LocaleHelper        applies it in ForgeApp/activity attachBaseContext
 res/values, values-hi/fr/es   English source strings + translations (112 keys)
 data/model             Book (voice name, speed), Chapter, ChapterStatus
-data/parser            EpubParser / TxtParser / PdfParser -> ParsedBook(title, chapters)
+data/parser            EpubParser / TxtParser / MarkdownParser / PdfParser -> ParsedBook
                        PdfParser.sanitize() strips PDF font-map garbage BEFORE TTS
 data/LibraryRepository import (content-sniffed format), persistence, delete tombstone
 g2p/                   text -> Paradee phonemes, four languages:
@@ -67,7 +67,7 @@ audio/                 AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps
                        ProsodyShaper (sentence-start pitch easing, see below),
                        PauseShaper (trim dead air + punctuation pauses, below),
                        BookExporter (chapters/.m4b to Music or chosen folder),
-                       M4bExporter (+ Nero chpl chapter atom)
+                       M4bExporter, ChapterBox (chpl/chap atom editor)
 playback/PlayerController  Media3 + preview player
 playback/RealtimePlayerController  live listening: producer coroutine (G2P+Paradee)
                        -> Channel<Piece> -> consumer -> streaming AudioTrack;
@@ -131,15 +131,19 @@ callback in `getMaxBufferSize()` blocks and calls `done()`. `speechRate`
 100→1.0x clamped 0.5–2.0x; pitch ignored. `probe/TtsProbeActivity` exercises it
 through the public `TextToSpeech` API with an explicit engine package.
 
-## Exports (`BookExporter`, `M4bExporter`)
+## Exports (`BookExporter`, `M4bExporter`, `ChapterBox`)
 
-- **Default** (no custom folder): chapters via MediaStore into
-  `Music/Audiobook NightForge/<sanitized Book Title>/`; the single-file `.m4b`
-  uses the system save picker (`CreateDocument("audio/x-m4b")`), so the user
-  picks its location.
+- **Default** (no custom folder): chapters and the single-file `.m4b` both go
+  via MediaStore into `Music/Audiobook NightForge/<sanitized Book Title>/`
+  (`.m4b` inserted with MIME `audio/mp4`, `IS_PENDING` around the copy).
+  Existing MediaStore rows with the same `RELATIVE_PATH` + `DISPLAY_NAME` are
+  deleted before insert, so a re-export replaces instead of creating `(1)`
+  copies.
 - **Custom folder** (Settings → Export folder, persisted SAF tree): chapters and
   the single-file `.m4b` both go to `<tree>/<sanitized Book Title>/`
   (`001 - Chapter.m4a`…, `<Book Title>.m4b`), no picker.
+- The system save picker (`CreateDocument("audio/x-m4b")`) is only a fallback
+  when the automatic write returns false.
 - `BookExporter.destinationLabel` / `treeRootName` produce the human path shown
   on the book screen (`Chapters and the single-file .m4b go to
   Documents/smoke-book.`) and in snackbars (`Exported 3 chapter(s) to …`,
@@ -149,9 +153,56 @@ through the public `TextToSpeech` API with an explicit engine package.
   Android 14) deleting inside Documents throws `UnsupportedOperationException:
   Delete not supported`. `writeDocument` first opens an existing document with
   mode `"wt"` and only falls back to delete+create.
-- `M4bExporter` builds the `.m4b` in `cacheDir` and injects the Nero `chpl`
-  atom; the cache file is copied to the destination and deleted (or kept for the
-  picker while the dialog is open).
+- `M4bExporter` builds the `.m4b` in `cacheDir`; `ChapterBox` injects the Nero
+  `chpl` atom and, when the timed-text track exists, the Apple `tref/chap`
+  reference. The cache file is copied to the destination and deleted (or kept
+  for the picker while the dialog is open).
+
+## MP4 chapter editing (`ChapterBox`)
+
+`ChapterBox` edits the MP4 in place; it is pure `java.io` (no Android APIs) so
+the JVM tests in `ChapterBoxTest` exercise real layouts.
+
+- **moov can be at EOF or at the front.** MediaMuxer normally appends `moov`
+  last, but for short files it writes a fast-start layout:
+  `ftyp, moov, free, mdat` (seen on a one-sentence book: ~945-byte moov before
+  `mdat`). The editor walks top-level boxes first; if an earlier box has a
+  broken size (some ROMs leave `mdat`'s 64-bit largesize unfinalized) it falls
+  back to a raw `moov` signature scan validated structurally (`mvhd` + `trak`,
+  children summing to the declared size). `moov` is never assumed to be last.
+- **Growing/shrinking moov shifts the tail** (`replaceRange`, chunked in-place
+  move). When `moov` precedes `mdat`, `patchChunkOffsets` adds the same delta to
+  every `stco`/`co64` entry in every `trak` (audio and timed-text), so sample
+  offsets keep resolving. With `moov` at EOF there is no tail and offsets stay
+  untouched.
+- `writeChapters` adds/merges `moov.udta.chpl`; `injectChapReference` inserts
+  `tref.chap -> textTrackId` after the audio `tkhd`; `verifyChpl` proves the
+  atom survived. `ChapterBoxTest` builds synthetic two-track files for both
+  layouts, checks sample markers through chunk offsets, the broken-size fallback
+  and the no-moov error.
+
+## Import & navigation
+
+- **Formats**: EPUB (zip), PDF (born-digital), TXT and Markdown.
+  `LibraryRepository` picks the parser from the SAF display-name extension first
+  (`md`/`markdown`/`mdown`/`mkd` -> `MarkdownParser`) and falls back to magic
+  bytes; the picker passes `text/markdown`, `text/x-markdown` and
+  `application/octet-stream` in `EXTRA_MIME_TYPES`.
+- **Markdown** (`data/parser/MarkdownParser`): front matter and fenced code
+  blocks are dropped; ATX headings (`#`…) become chapters when at least two
+  have body text (otherwise `TxtParser.detectChapters` fallback); inline
+  emphasis/code/links keep their text; images, autolinks/bare URLs, inline HTML
+  tags and list/quote markers are stripped. On the Onn tablet's DocumentsUI,
+  `.md` files in **Download** are absent (MediaStore's Downloads collection
+  omits `text/markdown`); Documents/other folders show them.
+- **After import**, `LibraryScreen` navigates to the book page (`onOpenBook`)
+  so the voice picker and Forge button are immediate; un-forged cards show
+  "Tap to choose a voice and start forging".
+- **Back**: `ForgeRoot` puts a Back arrow in the top bar for non-library routes;
+  on a book page both the arrow and system back go through `BookDetailScreen`'s
+  `BackHandler` (registered inside the destination, after NavHost's own
+  handler) and show the "Go back to library?" dialog. Forging, listening and
+  the saved position continue in the background.
 
 ## Beta channel
 

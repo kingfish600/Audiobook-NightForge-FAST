@@ -116,7 +116,7 @@
     <string name="settings_codec_aac_desc">AAC (.m4a) : lisible partout. S\'applique aux prochains rendus.</string>
     <string name="settings_export_folder_title">Dossier d\'export</string>
     <string name="settings_export_folder_custom">Dossier personnalisé sélectionné : les chapitres et le .m4b unique y sont enregistrés dans un sous-dossier par livre.</string>
-    <string name="settings_export_folder_default">Par défaut : les chapitres vont dans Music/Audiobook NightForge/ (un sous-dossier par livre) ; le .m4b unique demande où l\'enregistrer.</string>
+    <string name="settings_export_folder_default">Par défaut : les chapitres et le .m4b unique vont dans Music/Audiobook NightForge/, dans un sous-dossier par livre.</string>
     <string name="settings_choose_folder">Choisir un dossier personnalisé…</string>
     <string name="settings_change_folder">Changer de dossier…</string>
     <string name="settings_use_default_folder">Utiliser celui par défaut</string>
@@ -163,6 +163,11 @@
     <string name="settings_pauses_description">Le modèle laisse environ 0,3 s de silence avant et 0,5 s après chaque phrase. Ceci retire ce vide et insère une pause selon la ponctuation : environ 0,4 s à un point, moins aux virgules et tirets. S\'applique à l\'écoute en direct et aux futurs rendus.</string>
     <string name="settings_system_voice_note">Fonctionne aussi comme voix système Android. Activez cette app dans Paramètres → Sortie synthèse vocale, puis d\'autres applis de lecture pourront utiliser ses voix.</string>
     <string name="book_export_chapters_button_custom">Exporter %1$d chapitre(s) vers le dossier choisi</string>
-    <string name="book_export_dest_default">Les chapitres vont dans %1$s. Le .m4b unique demande où l\'enregistrer.</string>
-    <string name="book_export_dest_custom">Les chapitres et le .m4b unique vont dans %1$s.</string>
+    <string name="book_export_dest">Les chapitres et le .m4b unique vont dans %1$s.</string>
+    <string name="action_back">Retour</string>
+    <string name="back_dialog_title">Revenir à la bibliothèque ?</string>
+    <string name="back_dialog_body">Le forgeage, l\'écoute et votre position enregistrée continuent en arrière-plan. Voulez-vous vraiment revenir ?</string>
+    <string name="back_dialog_confirm">Revenir</string>
+    <string name="back_dialog_stay">Rester ici</string>
+    <string name="library_card_tap_to_forge">Touchez pour choisir une voix et lancer le forgeage</string>
 </resources>

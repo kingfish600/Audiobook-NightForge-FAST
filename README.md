@@ -19,7 +19,7 @@ from Kokoro-82M.
 | Build | APK | What it is |
 |---|---|---|
 | **Stable v1.1.1** | [NightForge-FAST-v1.1.1.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.1.1/NightForge-FAST-v1.1.1.apk) | Recommended for daily use |
-| **Beta v1.2.0-beta5** | [NightForge-FAST-v1.2.0-beta4.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta5/NightForge-FAST-v1.2.0-beta5.apk) | Test build: natural pauses, system TTS, live-listening + export fixes |
+| **Beta v1.2.0-beta6** | [NightForge-FAST-v1.2.0-beta6.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta6/NightForge-FAST-v1.2.0-beta6.apk) | Test build: natural pauses, system TTS, reading/export/import UX fixes |
 
 Sideload on arm64 Android 10+. Nothing is downloaded at runtime - the app has no
 internet permission at all. On GitHub each release also keeps its APK under
@@ -33,7 +33,9 @@ removed without touching the stable app or its library.
 
 ## How it works
 
-1. **Import** an EPUB, TXT or PDF (system file picker; PDFs must be born-digital text).
+1. **Import** an EPUB, TXT, Markdown (`.md`/`.markdown`) or PDF (system file
+   picker; PDFs must be born-digital text). The new book opens straight away so
+   you can pick a voice and start forging.
 2. Pick a **language** (English is the default), one of its **voices**, and a **speed**.
 3. Hit **Render**. A WorkManager job walks the book chapter by chapter:
    - text → sentences → chunks,
@@ -42,11 +44,11 @@ removed without touching the stable app or its library.
    - phonemes → **Paradee** ONNX inference (24 kHz float PCM),
    - PCM → AAC-LC (or Opus/WAV) via `MediaCodec`, muxed per chapter.
 4. Play chapters in-app (Media3), export them as `.m4a` files, or remux the whole
-   book into one `.m4b`. Exports go to `Music/Audiobook NightForge/<Book Title>/`
-   in the shared music library, or to a folder you choose in Settings → Export
-   folder (chapters and the single-file `.m4b` both land in a sub-folder per
-   book there). The book screen states the destination and every export confirms
-   the exact path.
+   book into one `.m4b`. Chapters and the single-file `.m4b` both go to
+   `Music/Audiobook NightForge/<Book Title>/` automatically, or to the folder
+   you choose in Settings → Export folder (in a sub-folder per book). No "save
+   to" dialog; re-exporting replaces the earlier file; the book screen states
+   the destination and every export confirms the exact path.
 5. Or **listen live** without forging: the book is synthesized sentence by sentence
    while it plays, with skip controls and a saved position per book that survives
    app restarts.
@@ -62,10 +64,17 @@ removed without touching the stable app or its library.
    Text-to-speech output and other reading apps can use its 8 voices too; each
    sentence gets the same pauses and pitch easing, at the system's speech rate
    (0.5-2x). Pitch requests are not applied yet.
-9. **Exports you can find** (beta): a chosen export folder receives the
-   single-file `.m4b` as well as the chapters; destination shown before export
-   and confirmed with full path after; re-exporting replaces the old file in
-   place (works on devices whose Documents provider forbids delete).
+9. **Exports you can find** (beta): default and chosen-folder exports both
+   place the single-file `.m4b` next to the chapters; destination shown before
+   export and confirmed with full path after; re-exporting replaces the old file
+   (in place for a chosen folder, existing MediaStore row in the Music library);
+   short books export fine (moov-before-mdat MP4s handled).
+10. **Markdown + smoother import & navigation** (beta): import `.md`/`.markdown`
+    with formatting stripped (headings become chapters; code blocks, images and
+    URLs skipped — on some ROMs keep `.md` out of Download, where the system
+    picker hides it); imported books open straight away and un-forged cards
+    show a hint; visible **Back** arrow with a "Go back to library?"
+    confirmation on book pages.
 
 ## What replaced sherpa
 

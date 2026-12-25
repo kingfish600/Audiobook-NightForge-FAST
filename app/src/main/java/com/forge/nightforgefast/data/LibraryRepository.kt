@@ -100,6 +100,7 @@ class LibraryRepository(private val context: Context) {
             val ext = when (nameExt) {
                 "epub" -> "epub"
                 "txt", "text" -> "txt"
+                "md", "markdown", "mdown", "mkd" -> "md"
                 "pdf" -> "pdf"
                 else -> when {
                     looksEpub -> "epub"
@@ -116,6 +117,7 @@ class LibraryRepository(private val context: Context) {
             val parsed = when (ext) {
                 "epub" -> EpubParser.parse(sourceFile.inputStream())
                 "pdf" -> com.forge.nightforgefast.data.parser.PdfParser.parse(sourceFile)
+                "md" -> com.forge.nightforgefast.data.parser.MarkdownParser.parse(sourceFile)
                 else -> TxtParser.parse(sourceFile)
             }
 

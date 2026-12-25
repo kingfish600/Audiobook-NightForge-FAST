@@ -69,7 +69,11 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
-fun BookDetailScreen(bookId: String?) {
+fun BookDetailScreen(bookId: String?, onBackRequest: () -> Unit = {}) {
+    // Registered inside the destination so it sits above NavHost's own back
+    // handling: system back then asks the same "are you sure?" as the visible
+    // arrow instead of popping straight to the library.
+    androidx.activity.compose.BackHandler { onBackRequest() }
     val container = LocalAppContainer.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val books by container.library.books.collectAsState()
@@ -497,11 +501,7 @@ fun BookDetailScreen(bookId: String?) {
                             if (book.doneCount > 0) {
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    stringResource(
-                                        if (exportTree != null) R.string.book_export_dest_custom
-                                        else R.string.book_export_dest_default,
-                                        exportDest,
-                                    ),
+                                    stringResource(R.string.book_export_dest, exportDest),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -584,32 +584,32 @@ fun BookDetailScreen(bookId: String?) {
                                                                 res.anatomy,
                                                             )
                                                     val tree = container.settings.exportTreeUri.value
-                                                    if (tree != null) {
-                                                        // A custom export folder is set: write the
-                                                        // single file there too, in the same
-                                                        // per-book sub-folder as the chapters.
-                                                        val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                    // Both export modes are automatic: the chosen
+                                                    // folder, or the default Music folder next to
+                                                    // the chapters. No save dialog unless the write
+                                                    // fails (e.g. revoked SAF grant, provider that
+                                                    // rejects .m4b), in which case fall back to the
+                                                    // system picker so the user still gets the file.
+                                                    val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                        if (tree != null) {
                                                             com.forge.nightforgefast.audio.BookExporter.exportSingleFileToTree(
                                                                 book.title, res.file, context, tree, exportName,
                                                             )
-                                                        }
-                                                        if (saved) {
-                                                            res.file.delete()
-                                                            pendingM4b = null
-                                                            snackbar.showSnackbar(
-                                                                context.getString(
-                                                                    R.string.book_m4b_saved,
-                                                                    "$exportDest/$exportName",
-                                                                )
-                                                            )
                                                         } else {
-                                                            // Chosen folder is no longer writable
-                                                            // (permission revoked, card removed...):
-                                                            // fall back to the system save picker.
-                                                            pendingM4b = res.file
-                                                            m4bLauncher.launch(exportName)
-                                                            snackbar.showSnackbar(summary)
+                                                            com.forge.nightforgefast.audio.BookExporter.exportSingleFileToMediaStore(
+                                                                book.title, res.file, context, exportName,
+                                                            )
                                                         }
+                                                    }
+                                                    if (saved) {
+                                                        res.file.delete()
+                                                        pendingM4b = null
+                                                        snackbar.showSnackbar(
+                                                            context.getString(
+                                                                R.string.book_m4b_saved,
+                                                                "$exportDest/$exportName",
+                                                            )
+                                                        )
                                                     } else {
                                                         pendingM4b = res.file
                                                         m4bLauncher.launch(exportName)

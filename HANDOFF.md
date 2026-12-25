@@ -46,8 +46,8 @@ its UI flow: same screen/worker shape, new engine.
 | Front | State |
 |---|---|
 | Stable app | **v1.1.1** (versionCode 4), repo public at github.com/kingfish600/Audiobook-NightForge-FAST, releases `v1.1.0` and `v1.1.1` |
-| Beta app | **v1.2.0-beta5** (versionCode 9), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3); **read-along highlight in sync** (beta4); **export destination fix** (beta5). Published as GitHub **pre-release** `v1.2.0-beta5` (`NightForge-FAST-v1.2.0-beta5.apk`); tested on tablet |
-| Tests | **141 unit tests pass** (`:app:testDebugUnitTest`) |
+| Beta app | **v1.2.0-beta6** (versionCode 10), `applicationId com.forge.nightforgefast.beta`, label "NightForge FAST Beta", installs alongside stable. Adds: sentence-start pitch easing (beta1); **pause normalisation** + **Android system TTS engine** (beta2); **live voice/speed changes apply immediately** (beta3); **read-along highlight in sync** (beta4); **export destination fix** (beta5); **GitHub issue #1 fixes** (beta6: short-book m4b export, default single-file auto-save, replace-on-re-export, Markdown import, auto-open after import + card hint, Back arrow + confirm dialog). Published as GitHub **pre-release** `v1.2.0-beta6` (`NightForge-FAST-v1.2.0-beta6.apk`); tested on tablet |
+| Tests | **154 unit tests pass** (`:app:testDebugUnitTest`) |
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
 | Signing | Dedicated release key `tools/keys/nightforge-fast-release.jks` (password in `nightforge-fast-release-CREDENTIALS.txt` beside it); `keystore.properties` points to it and is gitignored. Both channels are signed with it |
@@ -101,7 +101,7 @@ render (ANR risk).
 ## 5. Architecture in one page
 
 ```
-data/parser      EPUB / TXT / PDF -> ParsedBook
+data/parser      EPUB / TXT / Markdown / PDF -> ParsedBook
 data/            Book(voice name, speed) + Chapter; LibraryRepository
 g2p/             Phonemizer; SpeechLanguage; MisakiG2P (entry, lazy);
                  EnglishG2P (misaki); ParadeeG2P (hi/fr/es); lexicon;
@@ -113,7 +113,8 @@ conversion/      ConversionController (StateFlow); ConversionWorker (foreground
                  WorkManager, URGENT_AUDIO priority, wake locks)
 audio/           AacChapterWriter (MediaCodec -> .m4a/.ogg), Wav, AudioOps,
                  ProsodyShaper, PauseShaper, BookExporter (chapters + .m4b to
-                 Music or chosen SAF folder), M4bExporter + Nero chpl injection
+                 Music or chosen SAF folder), M4bExporter, ChapterBox (chpl/chap
+                 atom editor, moov anywhere + offset rebasing)
 playback/        PlayerController (Media3 + preview)
 ui/              ForgeRoot, Library/BookDetail/Settings screens, ForgeNightActivity,
                  MiniPlayer, theme
@@ -273,7 +274,37 @@ Two threads is the sweet spot on both; the default setting is 2.
     + 3 `.m4a` with no picker, re-export updated mtime, `chpl` has Chapter 1-3;
     default mode exported to `Music/Audiobook NightForge/smoke-book/` and `.m4b`
     opened the picker. Test exports cleaned up; folder reset to default.
-13. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
+13. **GitHub issue #1 ("Impressions about version 1.1.1", stable v1.1.1; beta6)**:
+    five points, all addressed in beta6:
+    - #5 single-file export destination: default `.m4b` now auto-writes via
+      MediaStore to `Music/Audiobook Night Forge/<Title>/` next to chapters
+      (no picker; custom folder still honoured); existing MediaStore row deleted
+      before insert so re-export replaces instead of `(1)` copies.
+    - #3 "second export error": reproduced on a one-sentence book:
+      `m4b export failed: no moov candidate terminates at EOF | len=26443 |
+      candidates=1 | boxes=ftyp@0:24 moov@24:945 free@969:2247 mdat@3216:64:23227`.
+      Cause: MediaMuxer writes short files in fast-start layout (moov BEFORE
+      mdat); our editor assumed moov was last. `ChapterBox` rewritten:
+      top-level walk + structural `moov` scan fallback, `replaceRange` shifts a
+      trailing tail, `patchChunkOffsets` rebases stco/co64 in all traks; pure
+      `java.io`, 6 tests in `ChapterBoxTest` (both layouts, 2 tracks, broken
+      mdat size, no-moov). Verified on tablet: tiny m4b 26,483 B decodes with
+      ffmpeg, chpl count 1, stco inside mdat; smoke-book (moov at EOF) 364,239 B,
+      3 chpl entries, decodes.
+    - #1 Markdown import: `data/parser/MarkdownParser` (headings -> chapters,
+      front matter/code blocks/images/URLs stripped, links keep labels, 7 tests);
+      extension routing in `LibraryRepository`; picker MIME list extended.
+      Caveat: on the Onn tablet `.md` files in **Download** are hidden by
+      DocumentsUI/MediaStore Downloads (text/markdown not indexed there);
+      `.md` in Documents shows and imports. `.txt` unaffected.
+    - #2 after import the book page opens immediately (`onOpenBook` on
+      ImportResult.Success); un-forged cards show "Tap to choose a voice and
+      start forging".
+    - #4 visible Back arrow in the top bar on book/settings routes; on a book
+      page arrow and system back show "Go back to library?" dialog (forging /
+      listening / saved position keep running). `BackHandler` must live inside
+      `BookDetailScreen` (destination) to beat NavHost's own handler.
+14. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
     ideas worth taking (pause policy, system TTS) were both implemented in
     beta2. Not portable/useful: OpenCL Kokoro-82M runtime (Paradee 8M is already
     faster on CPU), eSpeak G2P, Rubber Band, native pitch (Paradee has no pitch
@@ -323,7 +354,30 @@ Two threads is the sweet spot on both; the default setting is 2.
     so the same probe works for stable and `.beta`; on Android 16 it goes through
     the system TextToSpeechManager session (`dumpsys activity services <pkg>`
     shows the binding from `system`).
-13. **SAF delete is not universally supported.** The Onn tablet's Documents
+13. **MediaMuxer writes short files with `moov` BEFORE `mdat`.** A one-sentence
+    book produced `ftyp@0:24 moov@24:945 free@969:2247 mdat@3216:64:23227`;
+    normal books are `ftyp, free, mdat, moov` with moov at EOF. Never assume
+    moov is last when editing MP4: locate it by top-level walk (fallback:
+    signature scan + structural validation), shift the tail with
+    `ChapterBox.replaceRange`, and rebase every `stco`/`co64` entry by the same
+    delta when trailing data exists. Symptom of getting this wrong:
+    `m4b export failed: no moov candidate terminates at EOF` on short books.
+14. **Re-exporting via MediaStore duplicates unless old rows are deleted.**
+    `MediaStore.Audio.Media.insert` with the same name creates `name (1).m4a`;
+    `BookExporter.deleteExistingMediaRow` deletes rows matching
+    `RELATIVE_PATH` (with trailing `/`) + `DISPLAY_NAME` first. `.m4b` inserts
+    fine into `MediaStore.Audio.Media` with MIME `audio/mp4`.
+15. **`.md` in Download is hidden by DocumentsUI on the Onn tablet.**
+    `MediaStore.Files` indexes the pushed file as `text/markdown`, but
+    `content://media/external/downloads` has no row for it, so the system
+    picker's Download root omits it even with `*/*`; in `Documents/` it appears
+    and imports. Picker `EXTRA_MIME_TYPES` cannot override this.
+16. **`BackHandler` vs NavHost (navigation-compose 2.8).** A `BackHandler` placed
+    in `ForgeRoot` around `NavHost` does NOT receive system back: NavHost's
+    predictive-back callback wins. `nav.enableOnBackPressed(false)` did not
+    change that. Registering `BackHandler` inside the destination composable
+    (`BookDetailScreen`, right after entering the destination) does intercept.
+17. **SAF delete is not universally supported.** The Onn tablet's Documents
     provider throws `UnsupportedOperationException: Delete not supported` for
     `ContentResolver.delete()` on app-created files in `Documents`. Export
     replacement therefore opens the existing document with mode `"wt"` first
@@ -335,6 +389,8 @@ Two threads is the sweet spot on both; the default setting is 2.
 ## 10. Version history (git log)
 
 ```
+v1.2.0-beta6: GitHub issue #1 - short-book m4b editor fix, default single-file auto-save + replace,
+ Markdown import, auto-open after import + card hint, Back arrow + confirm dialog
 v1.2.0-beta5: export destinations (custom folder gets .m4b too; paths shown; in-place replace on SAF)
 v1.2.0-beta4: read-along highlight in sync (marks before blocking write) + stale-write hardening
 v1.2.0-beta3: live listening picks up voice/speed changes on resume / mid-play

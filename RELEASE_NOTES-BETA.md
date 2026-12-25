@@ -1,14 +1,50 @@
-**Download APK (beta test build):** [NightForge-FAST-v1.2.0-beta5.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta5/NightForge-FAST-v1.2.0-beta5.apk) — 57 MB · arm64 · Android 10+
+**Download APK (beta test build):** [NightForge-FAST-v1.2.0-beta6.apk](https://github.com/kingfish600/Audiobook-NightForge-FAST/releases/download/v1.2.0-beta6/NightForge-FAST-v1.2.0-beta6.apk) — 57 MB · arm64 · Android 10+
 
 ---
 
-# NightForge FAST v1.2.0-beta5 — test build
+# NightForge FAST v1.2.0-beta6 — test build
 
 Two prototypes from the r/tts [SC Kokoro thread](https://www.reddit.com/r/tts/comments/1yn6z00/) idea review:
-**natural pauses** and a **system-wide TTS engine**, plus live-listening and
-export fixes in beta3–beta5. Installs **alongside** the stable NightForge FAST app as
+**natural pauses** and a **system-wide TTS engine**, plus live-listening, export, import and UX fixes from beta3–beta6 (including
+GitHub issue #1). Installs **alongside** the stable NightForge FAST app as
 "NightForge FAST Beta" (`com.forge.nightforgefast.beta`); your stable app and
 library are untouched.
+
+## Fixed in beta6 — GitHub issue #1 ("Impressions about version 1.1.1")
+
+1. **Single-file export goes to the same folder as the chapters** (issue #5).
+   The single-file `.m4b` now writes itself into
+   `Music/Audiobook Night Forge/<Book Title>/` next to the `.m4a` chapters — no
+   "save to" dialog. If you pick a custom export folder in Settings, both go
+   there instead. Re-exporting replaces the earlier file (no `… (1).m4b`
+   copies); the snackbar names the exact path. The system save picker only
+   appears as a fallback if writing fails.
+2. **"Second export error" on short books** (issue #3). The reported
+   `m4b export failed: no moov candidate terminates at EOF` is reproduced and
+   fixed: for very short books (e.g. one sentence) Android's muxer writes the
+   MP4 with `moov` *before* `mdat`, while our chapter editor assumed `moov` was
+   the last atom. It now finds `moov` in either position and rebases the sample
+   offsets when the tail moves. Verified with the issue's exact one-line text:
+   the `.m4b` is produced, decodes, and carries its chapter mark.
+3. **Markdown import** (issue #1). `.md` / `.markdown` files can be imported.
+   Formatting is stripped: headings become chapters, bold/italic/code text and
+   link labels are read, images, code blocks, front matter and URLs are skipped.
+   *Note:* on some Android builds the system file picker hides `.md` files kept
+   in **Download** (Android's Downloads index omits `text/markdown`); put the
+   `.md` in Documents (or another folder) and it appears. `.txt` is unaffected.
+4. **After importing, the book opens straight away** (issue #2), so the voice
+   picker and the **Forge audiobook** button are right there. Books still at
+   0 chapters also show *"Tap to choose a voice and start forging"* on the
+   library card — no more waiting on a card that looks idle.
+5. **Visible Back arrow + confirmation** (issue #4). The book and settings
+   screens now have a Back arrow top-left (previously only the system
+   swipe-back gesture). On a book page both the arrow and the system back
+   gesture ask *"Go back to library?"* and note that forging, listening and the
+   saved position keep working in the background.
+
+Also new since beta4: voice/speed changes while live listening apply
+immediately (beta3), read-along highlight no longer trails the voice (beta4),
+chosen-folder exports and in-place replace (beta5).
 
 ## Fixed in beta5 — exported files are where the app says they are
 

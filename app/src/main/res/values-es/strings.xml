@@ -116,7 +116,7 @@
     <string name="settings_codec_aac_desc">AAC (.m4a): se reproduce en todas partes. Se aplica a futuras generaciones.</string>
     <string name="settings_export_folder_title">Carpeta de exportación</string>
     <string name="settings_export_folder_custom">Carpeta personalizada seleccionada: los capítulos y el .m4b único se guardan en una subcarpeta por libro dentro de ella.</string>
-    <string name="settings_export_folder_default">Predeterminada: los capítulos van a Music/Audiobook NightForge/ (una subcarpeta por libro); el .m4b único pregunta dónde guardarse.</string>
+    <string name="settings_export_folder_default">Predeterminada: los capítulos y el .m4b único van a Music/Audiobook NightForge/, en una subcarpeta por libro.</string>
     <string name="settings_choose_folder">Elegir una carpeta personalizada…</string>
     <string name="settings_change_folder">Cambiar carpeta…</string>
     <string name="settings_use_default_folder">Usar la predeterminada</string>
@@ -163,6 +163,11 @@
     <string name="settings_pauses_description">El modelo deja unos 0,3 s de silencio antes y 0,5 s después de cada frase. Esto elimina ese aire muerto e inserta una pausa según la puntuación: unos 0,4 s en un punto, menos en comas y guiones. Se aplica a la escucha en vivo y a los próximos renderizados.</string>
     <string name="settings_system_voice_note">También funciona como voz del sistema Android. Activa esta app en Ajustes → Salida de texto a voz y otras apps de lectura podrán usar sus voces.</string>
     <string name="book_export_chapters_button_custom">Exportar %1$d capítulo(s) a la carpeta elegida</string>
-    <string name="book_export_dest_default">Los capítulos van a %1$s. El .m4b único pregunta dónde guardarse.</string>
-    <string name="book_export_dest_custom">Los capítulos y el .m4b único van a %1$s.</string>
+    <string name="book_export_dest">Los capítulos y el .m4b único van a %1$s.</string>
+    <string name="action_back">Atrás</string>
+    <string name="back_dialog_title">¿Volver a la biblioteca?</string>
+    <string name="back_dialog_body">El forjado, la escucha y tu posición guardada siguen funcionando en segundo plano. ¿Seguro que quieres volver?</string>
+    <string name="back_dialog_confirm">Volver</string>
+    <string name="back_dialog_stay">Quedarme aquí</string>
+    <string name="library_card_tap_to_forge">Toca para elegir una voz y empezar a forjar</string>
 </resources>

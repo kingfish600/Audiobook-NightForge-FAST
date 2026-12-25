@@ -117,7 +117,7 @@
     <string name="settings_codec_aac_desc">AAC (.m4a): हर जगह चलता है। आगे के रेंडर पर लागू होगा।</string>
     <string name="settings_export_folder_title">निर्यात फ़ोल्डर</string>
     <string name="settings_export_folder_custom">कस्टम फ़ोल्डर चुना गया: अध्याय और एकल-फ़ाइल .m4b उसके अंदर हर पुस्तक के सब-फ़ोल्डर में सहेजे जाते हैं।</string>
-    <string name="settings_export_folder_default">डिफ़ॉल्ट: अध्याय Music/Audiobook NightForge/ में जाते हैं (हर पुस्तक का सब-फ़ोल्डर); एकल-फ़ाइल .m4b पूछता है कहाँ सहेजना है।</string>
+    <string name="settings_export_folder_default">डिफ़ॉल्ट: अध्याय और एकल-फ़ाइल .m4b Music/Audiobook NightForge/ में, हर पुस्तक के सब-फ़ोल्डर में जाते हैं।</string>
     <string name="settings_choose_folder">कस्टम फ़ोल्डर चुनें…</string>
     <string name="settings_change_folder">फ़ोल्डर बदलें…</string>
     <string name="settings_use_default_folder">डिफ़ॉल्ट रखें</string>
@@ -164,6 +164,11 @@
     <string name="settings_pauses_description">मॉडल हर वाक्य से पहले लगभग 0.3 से. और बाद में 0.5 से. की चुप्पी छोड़ता है। यह उस खाली समय को हटाकर विराम-चिह्न के अनुसार ठहराव डालता है: पूर्ण विराम पर लगभग 0.4 से., अल्पविराम और डैश पर कम। लाइव सुनने और आगे के रेंडर पर लागू।</string>
     <string name="settings_system_voice_note">Android सिस्टम आवाज़ के रूप में भी काम करता है। Settings → Text-to-speech output में इस ऐप को चालू करें, फिर दूसरे पढ़ने वाले ऐप भी इसकी आवाज़ें इस्तेमाल कर सकते हैं।</string>
     <string name="book_export_chapters_button_custom">%1$d अध्याय चुने गए फ़ोल्डर में निर्यात करें</string>
-    <string name="book_export_dest_default">अध्याय %1$s में जाते हैं। एकल-फ़ाइल .m4b पूछता है कहाँ सहेजना है।</string>
-    <string name="book_export_dest_custom">अध्याय और एकल-फ़ाइल .m4b %1$s में जाते हैं।</string>
+    <string name="book_export_dest">अध्याय और एकल-फ़ाइल .m4b %1$s में जाते हैं।</string>
+    <string name="action_back">वापस</string>
+    <string name="back_dialog_title">लाइब्रेरी में वापस जाएँ?</string>
+    <string name="back_dialog_body">फ़ोर्जिंग, सुनना और आपकी सहेजी गई स्थिति पृष्ठभूमि में चलते रहते हैं। क्या आप वाकई वापस जाना चाहते हैं?</string>
+    <string name="back_dialog_confirm">वापस जाएँ</string>
+    <string name="back_dialog_stay">यहीं रहें</string>
+    <string name="library_card_tap_to_forge">आवाज़ चुनकर फ़ोर्जिंग शुरू करने के लिए टैप करें</string>
 </resources>

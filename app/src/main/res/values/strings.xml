@@ -128,7 +128,7 @@
     <string name="settings_codec_aac_desc">AAC (.m4a): plays everywhere. Applies to future renders.</string>
     <string name="settings_export_folder_title">Export folder</string>
     <string name="settings_export_folder_custom">Custom folder selected: chapters and the single-file .m4b are saved in a sub-folder per book inside it.</string>
-    <string name="settings_export_folder_default">Default: chapters go to Music/Audiobook NightForge/ (a sub-folder per book); the single-file .m4b asks where to save.</string>
+    <string name="settings_export_folder_default">Default: chapters and the single-file .m4b go to Music/Audiobook NightForge/, in a sub-folder per book.</string>
     <string name="settings_choose_folder">Choose a custom folder…</string>
     <string name="settings_change_folder">Change folder…</string>
     <string name="settings_use_default_folder">Use default</string>
@@ -167,6 +167,11 @@
     <string name="settings_pauses_description">The model leaves about 0.3 s of silence before and 0.5 s after every sentence. This trims that dead air and inserts a punctuation-sized pause instead: about 0.4 s at a full stop, less at commas and dashes. Applies to live listening and future renders.</string>
     <string name="settings_system_voice_note">Also works as an Android system voice. Enable this app in Settings → Text-to-speech output and other reading apps can use its voices too.</string>
     <string name="book_export_chapters_button_custom">Export %1$d chapter(s) to chosen folder</string>
-    <string name="book_export_dest_default">Chapters go to %1$s. The single-file .m4b asks where to save.</string>
-    <string name="book_export_dest_custom">Chapters and the single-file .m4b go to %1$s.</string>
+    <string name="book_export_dest">Chapters and the single-file .m4b go to %1$s.</string>
+    <string name="action_back">Back</string>
+    <string name="back_dialog_title">Go back to library?</string>
+    <string name="back_dialog_body">Forging, listening and your saved position keep working in the background. Are you sure you want to go back?</string>
+    <string name="back_dialog_confirm">Go back</string>
+    <string name="back_dialog_stay">Stay here</string>
+    <string name="library_card_tap_to_forge">Tap to choose a voice and start forging</string>
 </resources>
