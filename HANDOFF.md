@@ -57,7 +57,7 @@ stable release channel, which v1.2.0 does.
 | Build | stable: `gradle :app:assembleRelease`; beta: `gradle :app:assembleBeta` (outputs under `app/build/outputs/apk/{release,beta}/`) |
 | Packages | stable `com.forge.nightforgefast`, beta `com.forge.nightforgefast.beta`; minSdk 29, target/compile 36 |
 | Signing | Dedicated release key `tools/keys/nightforge-fast-release.jks` (password in `nightforge-fast-release-CREDENTIALS.txt` beside it); `keystore.properties` points to it and is gitignored. Both channels are signed with it |
-| Devices | Tablet (Onn 100110027, Android 14, low-power): **stable v1.2.0 + beta6 installed**, all release tests done here · Phone (NX789J, Android 16): stable v1.1.1 + beta4 (was not connected for beta5/beta6/v1.2.0; update it next time it is plugged in) · Fold (SM-F936U1) was used earlier for the nav-bar fix. Serials are kept out of the repo. |
+| Devices | Tablet (Onn 100110027, Android 14, low-power): **stable v1.2.0 + beta6 installed** (beta6 on it is the original asset; reinstall the rebuilt beta6 when reconnected - only 3 import-copy strings differ), release tests done here · Phone (NX789J, Android 16): **stable v1.2.0 (user-installed, hash matches our APK) + beta6 (rebuilt)** installed; 1.2.0 end-to-end verified on Android 16 (short-book m4b, auto-save, back dialog, Settings 1.2.0); test book/files cleaned · Fold (SM-F936U1) was used earlier for the nav-bar fix. Serials are kept out of the repo. |
 
 Good next steps are in §8.
 
@@ -323,7 +323,22 @@ Two threads is the sweet spot on both; the default setting is 2.
     chapter export -> back dialog -> delete; `ffmpeg` decoded the `.m4b`
     (3 chpl entries); Settings shows "Audiobook NightForge 1.2.0". Test
     book/files cleaned up afterwards. Phone pending reconnect.
-15. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
+15. **Post-release phone update + beta6 asset rebuild (same day)**: phone was
+    attached; stable on it already matched our v1.2.0 APK hash (`bfc19a3a…`,
+    user had installed it), beta was beta4 -> installed beta6. Verified stable
+    1.2.0 on Android 16: library preserved, import Phone-Test.txt -> auto-open
+    -> forge -> short `.m4b` auto-saved to
+    `Music/Audiobook Night Forge/Phone-Test/Phone-Test.m4b` (26,483 B; the
+    Android 16 muxer also wrote `moov@24` before `mdat` - the ChapterBox fix
+    handles it), `ffmpeg` decodes, `chpl` Part 1; back dialog shown; Settings
+    shows 1.2.0. Cleaned test book/files. Noticed beta6 APK predated the
+    Markdown import-copy strings added for stable 1.2.0, so rebuilt
+    `assembleBeta` from the same commit (hash `af76fd81…`), installed on phone
+    (empty library now says "Import an EPUB, TXT, Markdown or PDF…"), and
+    replaced the v1.2.0-beta6 release asset (new digest matches) so beta6 and
+    stable are truly the same build apart from package/suffix. Tablet was
+    disconnected, so its beta6 still has the old copy until reinstalled.
+16. **SC Kokoro review**: their app is GPL-3.0 so no code can be copied; the two
     ideas worth taking (pause policy, system TTS) were both implemented in
     beta2. Not portable/useful: OpenCL Kokoro-82M runtime (Paradee 8M is already
     faster on CPU), eSpeak G2P, Rubber Band, native pitch (Paradee has no pitch
@@ -410,6 +425,8 @@ Two threads is the sweet spot on both; the default setting is 2.
 ```
 v1.2.0: stable promotion of beta6 (assembleRelease -> NightForge-FAST-v1.2.0.apk);
  Markdown import copy; release notes rewritten; README Stable v1.2.0
+post-v1.2.0: phone updated (1.2.0 + beta6), beta6 APK rebuilt for copy parity and release asset replaced
+v1.2.0: stable promotion of beta6 (assembleRelease -> NightForge-FAST-v1.2.0.apk);
 v1.2.0-beta6: GitHub issue #1 - short-book m4b editor fix, default single-file auto-save + replace,
  Markdown import, auto-open after import + card hint, Back arrow + confirm dialog
 v1.2.0-beta5: export destinations (custom folder gets .m4b too; paths shown; in-place replace on SAF)
